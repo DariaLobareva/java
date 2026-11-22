@@ -1,0 +1,79 @@
+package com.example.restaurant.service;
+
+import com.example.restaurant.exception.BookingException;
+import com.example.restaurant.exception.NotFoundException;
+import com.example.restaurant.model.Role;
+import com.example.restaurant.model.User;
+import com.example.restaurant.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class UserService {
+
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    @Transactional
+    public User register(String login, String password, String fullName, String phone, String email) {
+        if (userRepository.existsByLogin(login)) {
+            throw new BookingException("Пользователь с логином «" + login + "» уже существует");
+        }
+        if (password == null || password.length() < 6) {
+            throw new BookingException("Пароль должен быть не короче 6 символов");
+        }
+        User user = new User();
+        user.setLogin(login);
+        user.setPassword(passwordEncoder.encode(password));
+        user.setFullName(fullName);
+        user.setPhone(phone);
+        user.setEmail(email);
+        user.setRole(Role.GUEST);
+        return userRepository.save(user);
+    }
+
+    public User findByLogin(String login) {
+        return userRepository.findByLogin(login)
+                .orElseThrow(() -> new NotFoundException("Пользователь не найден"));
+    }
+
+    public User findById(Long id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Пользователь с id " + id + " не найден"));
+    }
+
+    public List<User> findAll(String search) {
+        if (search == null || search.isBlank()) {
+            return userRepository.findAll();
+        }
+        return userRepository.findByFullNameContainingIgnoreCase(search);
+    }
+
+    @Transactional
+    public void changeRole(Long userId, Role role) {
+        User user = findById(userId);
+        user.setRole(role);
+    }
+
+    @Transactional
+    public void updateProfile(String login, String fullName, String phone, String email) {
+        User user = findByLogin(login);
+        user.setFullName(fullName);
+        user.setPhone(phone);
+        user.setEmail(email);
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        userRepository.deleteById(id);
+    }
+
+    public long count() {
+        return userRepository.count();
+    }
+}

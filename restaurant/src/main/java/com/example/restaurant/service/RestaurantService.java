@@ -1,0 +1,57 @@
+package com.example.restaurant.service;
+
+import com.example.restaurant.exception.NotFoundException;
+import com.example.restaurant.model.Restaurant;
+import com.example.restaurant.repository.RestaurantRepository;
+import com.example.restaurant.repository.ReviewRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class RestaurantService {
+
+    private final RestaurantRepository restaurantRepository;
+    private final ReviewRepository reviewRepository;
+
+    public List<Restaurant> findAll(String search, String sortField, String direction) {
+        Sort sort = Sort.by(
+                "desc".equalsIgnoreCase(direction) ? Sort.Direction.DESC : Sort.Direction.ASC,
+                sortField == null || sortField.isBlank() ? "name" : sortField);
+
+        if (search == null || search.isBlank()) {
+            return restaurantRepository.findAll(sort);
+        }
+        return restaurantRepository
+                .findByNameContainingIgnoreCaseOrCityContainingIgnoreCaseOrCuisineContainingIgnoreCaseOrThemeContainingIgnoreCase(
+                        search, search, search, search, sort);
+    }
+
+    public Restaurant findById(Long id) {
+        return restaurantRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Ресторан с id " + id + " не найден"));
+    }
+
+    @Transactional
+    public Restaurant save(Restaurant restaurant) {
+        if (restaurant.getOpenTime() != null && restaurant.getCloseTime() != null
+                && !restaurant.getOpenTime().isBefore(restaurant.getCloseTime())) {
+            throw new IllegalArgumentException("Время открытия должно быть раньше времени закрытия");
+        }
+        return restaurantRepository.save(restaurant);
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        restaurantRepository.delete(findById(id));
+    }
+
+    public Double averageRating(Long restaurantId) {
+        Double avg = reviewRepository.averageRating(restaurantId);
+        return avg == null ? 0.0 : Math.round(avg * 10) / 10.0;
+    }
+}

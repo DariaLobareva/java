@@ -1,0 +1,49 @@
+package com.example.restaurant.service;
+
+import com.example.restaurant.exception.BookingException;
+import com.example.restaurant.model.Booking;
+import com.example.restaurant.model.BookingStatus;
+import com.example.restaurant.model.Review;
+import com.example.restaurant.model.User;
+import com.example.restaurant.repository.ReviewRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class ReviewService {
+
+    private final ReviewRepository reviewRepository;
+    private final BookingService bookingService;
+
+    @Transactional
+    public Review create(Long bookingId, User user, int rating, String text) {
+        Booking booking = bookingService.findById(bookingId);
+
+        if (!booking.getUser().getId().equals(user.getId())) {
+            throw new BookingException("Можно оставить отзыв только о своём визите");
+        }
+        if (booking.getStatus() != BookingStatus.COMPLETED) {
+            throw new BookingException("Отзыв можно оставить только после визита");
+        }
+        if (reviewRepository.existsByBookingId(bookingId)) {
+            throw new BookingException("Вы уже оставили отзыв об этом визите");
+        }
+        if (rating < 1 || rating > 5) {
+            throw new BookingException("Оценка должна быть от 1 до 5");
+        }
+
+        Review review = new Review();
+        review.setBooking(booking);
+        review.setRating(rating);
+        review.setText(text);
+        return reviewRepository.save(review);
+    }
+
+    public List<Review> findByRestaurant(Long restaurantId) {
+        return reviewRepository.findByBookingTableRestaurantIdOrderByCreatedAtDesc(restaurantId);
+    }
+}
