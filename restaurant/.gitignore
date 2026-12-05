@@ -31,3 +31,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Секреты и логи ###
+.env
+logs/
