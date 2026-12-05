@@ -5,6 +5,7 @@ import com.example.restaurant.exception.BookingException;
 import com.example.restaurant.model.Booking;
 import com.example.restaurant.model.BookingStatus;
 import com.example.restaurant.model.Restaurant;
+import com.example.restaurant.model.RestaurantTable;
 import com.example.restaurant.model.User;
 import com.example.restaurant.model.Zone;
 import com.example.restaurant.service.BookingService;
@@ -24,7 +25,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.security.Principal;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.Comparator;
 import java.util.List;
 
 @Slf4j
@@ -93,11 +93,7 @@ public class BookingController {
     public String myBookings(@RequestParam(required = false) BookingStatus status,
                              Principal principal, Model model) {
         User user = userService.findByLogin(principal.getName());
-        List<Booking> bookings = bookingService.findByUser(user.getId());
-        if (status != null) {
-            bookings = bookings.stream().filter(b -> b.getStatus() == status).toList();
-        }
-        model.addAttribute("bookings", bookings);
+        model.addAttribute("bookings", bookingService.findByUser(user.getId(), status));
         model.addAttribute("statuses", BookingStatus.values());
         model.addAttribute("status", status);
         return "my-bookings";
@@ -126,37 +122,8 @@ public class BookingController {
                                 @RequestParam(defaultValue = "date") String sort,
                                 @RequestParam(defaultValue = "desc") String dir,
                                 Model model) {
-        List<Booking> bookings = (restaurantId == null)
-                ? bookingService.findAll()
-                : bookingService.findByRestaurant(restaurantId);
-
-        // фильтры
-        if (status != null) {
-            bookings = bookings.stream().filter(b -> b.getStatus() == status).toList();
-        }
-        if (date != null) {
-            bookings = bookings.stream().filter(b -> b.getBookingDate().equals(date)).toList();
-        }
-        if (guest != null && !guest.isBlank()) {
-            String q = guest.toLowerCase();
-            bookings = bookings.stream()
-                    .filter(b -> b.getUser().getFullName().toLowerCase().contains(q)
-                            || b.getUser().getLogin().toLowerCase().contains(q))
-                    .toList();
-        }
-
-        // сортировка
-        Comparator<Booking> comparator = switch (sort) {
-            case "guests" -> Comparator.comparing(Booking::getGuestsCount);
-            case "created" -> Comparator.comparing(Booking::getCreatedAt);
-            case "guest" -> Comparator.comparing(b -> b.getUser().getFullName());
-            case "restaurant" -> Comparator.comparing(b -> b.getTable().getRestaurant().getName());
-            default -> Comparator.comparing(Booking::getBookingDate).thenComparing(Booking::getStartTime);
-        };
-        if ("desc".equalsIgnoreCase(dir)) {
-            comparator = comparator.reversed();
-        }
-        bookings = bookings.stream().sorted(comparator).toList();
+        // фильтры и сортировка — в сервисе (их же использует REST API)
+        List<Booking> bookings = bookingService.search(restaurantId, status, date, guest, sort, dir);
 
         model.addAttribute("bookings", bookings);
         model.addAttribute("restaurants", restaurantService.findAll(null, "name", "asc"));
@@ -217,15 +184,14 @@ public class BookingController {
         if (date == null || start == null || end == null || guests == null) {
             return;   // ещё не выбрали дату и время — столики не показываем
         }
-        if (!start.isBefore(end)) {
-            model.addAttribute("error", "Время окончания должно быть позже времени начала");
+        List<RestaurantTable> tables;
+        try {
+            // проверка «конец позже начала» и «гостей больше нуля» — в сервисе
+            tables = tableService.findAvailable(restaurantId, zone, date, start, end, guests);
+        } catch (BookingException e) {
+            model.addAttribute("error", e.getMessage());
             return;
         }
-        if (guests < 1) {
-            model.addAttribute("error", "Количество гостей должно быть больше нуля");
-            return;
-        }
-        var tables = tableService.findAvailable(restaurantId, zone, date, start, end, guests);
         model.addAttribute("availableTables", tables);
         model.addAttribute("searched", true);
         if (tables.isEmpty()) {

@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.Comparator;
 import java.util.List;
 
 @Slf4j
@@ -90,6 +91,50 @@ public class BookingService {
 
     public List<Booking> findAll() {
         return bookingRepository.findAll();
+    }
+
+    /** Брони пользователя, при необходимости только в указанном статусе */
+    public List<Booking> findByUser(Long userId, BookingStatus status) {
+        List<Booking> bookings = findByUser(userId);
+        if (status == null) {
+            return bookings;
+        }
+        return bookings.stream().filter(b -> b.getStatus() == status).toList();
+    }
+
+    /**
+     * Поиск броней для администратора: фильтры по ресторану, статусу, дате, гостю
+     * (ФИО или логин) и сортировка: date (по умолчанию), guests, created, guest, restaurant.
+     */
+    public List<Booking> search(Long restaurantId, BookingStatus status, LocalDate date,
+                                String guest, String sort, String dir) {
+        List<Booking> bookings = (restaurantId == null) ? findAll() : findByRestaurant(restaurantId);
+
+        if (status != null) {
+            bookings = bookings.stream().filter(b -> b.getStatus() == status).toList();
+        }
+        if (date != null) {
+            bookings = bookings.stream().filter(b -> b.getBookingDate().equals(date)).toList();
+        }
+        if (guest != null && !guest.isBlank()) {
+            String q = guest.toLowerCase();
+            bookings = bookings.stream()
+                    .filter(b -> b.getUser().getFullName().toLowerCase().contains(q)
+                            || b.getUser().getLogin().toLowerCase().contains(q))
+                    .toList();
+        }
+
+        Comparator<Booking> comparator = switch (sort == null ? "date" : sort) {
+            case "guests" -> Comparator.comparing(Booking::getGuestsCount);
+            case "created" -> Comparator.comparing(Booking::getCreatedAt);
+            case "guest" -> Comparator.comparing(b -> b.getUser().getFullName());
+            case "restaurant" -> Comparator.comparing(b -> b.getTable().getRestaurant().getName());
+            default -> Comparator.comparing(Booking::getBookingDate).thenComparing(Booking::getStartTime);
+        };
+        if ("desc".equalsIgnoreCase(dir)) {
+            comparator = comparator.reversed();
+        }
+        return bookings.stream().sorted(comparator).toList();
     }
 
     @Transactional

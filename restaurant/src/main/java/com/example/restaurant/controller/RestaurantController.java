@@ -12,18 +12,12 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 @Slf4j
 @Controller
 @RequiredArgsConstructor
 public class RestaurantController {
-
-    private static final Set<String> SORT_FIELDS = Set.of("name", "city", "rating");
 
     private final RestaurantService restaurantService;
     private final TableService tableService;
@@ -37,28 +31,14 @@ public class RestaurantController {
                        @RequestParam(defaultValue = "name") String sort,
                        @RequestParam(defaultValue = "asc") String dir,
                        Model model) {
-        if (!SORT_FIELDS.contains(sort)) {
-            sort = "name";
-        }
-        String dbSort = sort.equals("rating") ? "name" : sort;
-        List<Restaurant> restaurants = restaurantService.findAll(search, dbSort, dir);
-
-        Map<Long, Double> ratings = new HashMap<>();
-        for (Restaurant r : restaurants) {
-            ratings.put(r.getId(), restaurantService.averageRating(r.getId()));
-        }
-        // рейтинг не хранится в таблице, поэтому сортируем по нему здесь
-        if (sort.equals("rating")) {
-            Comparator<Restaurant> byRating = Comparator.comparing(r -> ratings.get(r.getId()));
-            restaurants = restaurants.stream()
-                    .sorted("desc".equalsIgnoreCase(dir) ? byRating.reversed() : byRating)
-                    .toList();
-        }
+        // поиск и сортировка (в том числе по рейтингу) — в сервисе, их же использует REST API
+        RestaurantService.SearchResult result = restaurantService.search(search, sort, dir);
+        List<Restaurant> restaurants = result.restaurants();
 
         model.addAttribute("restaurants", restaurants);
-        model.addAttribute("ratings", ratings);
+        model.addAttribute("ratings", result.ratings());
         model.addAttribute("search", search);
-        model.addAttribute("sort", sort);
+        model.addAttribute("sort", result.sort());
         model.addAttribute("dir", dir);
         if (restaurants.isEmpty() && search != null && !search.isBlank()) {
             model.addAttribute("info", "По запросу «" + search + "» ничего не найдено");

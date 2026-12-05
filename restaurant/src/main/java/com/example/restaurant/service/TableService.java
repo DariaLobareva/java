@@ -43,6 +43,12 @@ public class TableService {
      */
     public List<RestaurantTable> findAvailable(Long restaurantId, Zone zone, LocalDate date,
                                                LocalTime start, LocalTime end, int guests) {
+        if (!start.isBefore(end)) {
+            throw new BookingException("Время окончания должно быть позже времени начала");
+        }
+        if (guests < 1) {
+            throw new BookingException("Количество гостей должно быть больше нуля");
+        }
         List<RestaurantTable> tables = (zone == null)
                 ? tableRepository.findByRestaurantIdAndActiveTrueAndSeatsGreaterThanEqualOrderByNumber(
                 restaurantId, guests)

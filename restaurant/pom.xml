@@ -28,6 +28,9 @@
 	</scm>
 	<properties>
 		<java.version>21</java.version>
+		<!-- springdoc 3.2.0 собран именно под Spring Boot 4.1.2 (3.2.1 уже требует Boot 4.2) -->
+		<springdoc.version>3.2.0</springdoc.version>
+		<jacoco.version>0.8.14</jacoco.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -53,6 +56,13 @@
 		<dependency>
 			<groupId>org.thymeleaf.extras</groupId>
 			<artifactId>thymeleaf-extras-springsecurity6</artifactId>
+		</dependency>
+
+		<!-- Документация REST API: Swagger UI + OpenAPI 3 -->
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>${springdoc.version}</version>
 		</dependency>
 
 		<!-- Миграции БД: в Spring Boot 4 автонастройка Flyway вынесена в отдельный стартер,

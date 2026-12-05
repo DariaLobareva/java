@@ -10,12 +10,23 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class RestaurantService {
+
+    /** Допустимые поля сортировки списка ресторанов */
+    public static final Set<String> SORT_FIELDS = Set.of("name", "city", "rating");
+
+    /** Результат поиска: рестораны, их рейтинги и фактически применённая сортировка */
+    public record SearchResult(List<Restaurant> restaurants, Map<Long, Double> ratings, String sort) {
+    }
 
     private final RestaurantRepository restaurantRepository;
     private final ReviewRepository reviewRepository;
@@ -31,6 +42,29 @@ public class RestaurantService {
         return restaurantRepository
                 .findByNameContainingIgnoreCaseOrCityContainingIgnoreCaseOrThemeContainingIgnoreCase(
                         search, search, search, sort);
+    }
+
+    /**
+     * Поиск ресторанов по названию, городу или тематике с сортировкой по name, city или rating.
+     * Неизвестное поле сортировки заменяется на name. Рейтинг не хранится в таблице,
+     * поэтому сортировка по нему выполняется здесь.
+     */
+    public SearchResult search(String search, String sort, String dir) {
+        String field = SORT_FIELDS.contains(sort) ? sort : "name";
+        String dbSort = field.equals("rating") ? "name" : field;
+        List<Restaurant> restaurants = findAll(search, dbSort, dir);
+
+        Map<Long, Double> ratings = new HashMap<>();
+        for (Restaurant r : restaurants) {
+            ratings.put(r.getId(), averageRating(r.getId()));
+        }
+        if (field.equals("rating")) {
+            Comparator<Restaurant> byRating = Comparator.comparing(r -> ratings.get(r.getId()));
+            restaurants = restaurants.stream()
+                    .sorted("desc".equalsIgnoreCase(dir) ? byRating.reversed() : byRating)
+                    .toList();
+        }
+        return new SearchResult(restaurants, ratings, field);
     }
 
     public Restaurant findById(Long id) {
