@@ -58,6 +58,14 @@ class SecurityAndSwaggerTest {
     }
 
     @Test
+    void healthEndpointIsPublicButOtherActuatorEndpointsAreNot() throws Exception {
+        mvc.perform(get("/actuator/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"));
+        mvc.perform(get("/actuator/env").with(user("admin").roles("ADMIN"))).andExpect(status().isNotFound());
+    }
+
+    @Test
     void realHttpBasicAuthentication(CapturedOutput output) throws Exception {
         mvc.perform(get("/api/bookings/my").with(httpBasic("guest", GUEST_PASSWORD)))
                 .andExpect(status().isOk())

@@ -58,6 +58,12 @@
 			<artifactId>thymeleaf-extras-springsecurity6</artifactId>
 		</dependency>
 
+		<!-- /actuator/health — проверка состояния приложения и БД (HEALTHCHECK в Docker) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+
 		<!-- Документация REST API: Swagger UI + OpenAPI 3 -->
 		<dependency>
 			<groupId>org.springdoc</groupId>

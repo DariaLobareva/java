@@ -1,0 +1,17 @@
+# В контекст сборки образа попадают только pom.xml, .mvn, mvnw, lombok.config и src
+target/
+logs/
+.git/
+.gitignore
+.gitattributes
+.idea/
+.vscode/
+*.iml
+.env
+.env.*
+Dockerfile
+docker-compose.yml
+.dockerignore
+README.md
+HELP.md
+mvnw.cmd
