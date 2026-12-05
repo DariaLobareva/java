@@ -52,7 +52,9 @@ public class ReviewController {
                     form.getRating(), form.getText());
         } catch (BookingException e) {
             log.warn("Отзыв к брони id={} не принят: {}", form.getBookingId(), e.getMessage());
-            model.addAttribute("booking", booking);
+            // после отката транзакции EntityManager очищается, и ранее загруженная бронь
+            // становится отсоединённой (ленивые связи не загрузить) — читаем её заново
+            model.addAttribute("booking", bookingService.findById(form.getBookingId()));
             model.addAttribute("error", e.getMessage());
             return "review-form";
         }

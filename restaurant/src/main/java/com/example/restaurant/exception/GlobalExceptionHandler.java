@@ -1,19 +1,25 @@
 package com.example.restaurant.exception;
 
+import com.example.restaurant.dto.api.ApiError;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.ui.Model;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.view.json.JacksonJsonView;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
  * Обработка ошибок для HTML-страниц сайта (показывает templates/error.html).
  * Ошибки REST API (/api/**) обрабатывает ApiExceptionHandler — он стоит раньше по порядку.
+ * Исключение — ошибки, для которых контроллер ещё не найден (несуществующий адрес, неверный
+ * HTTP-метод): они приходят сюда и для /api/**, поэтому для таких адресов ответ отдаётся в JSON.
  */
 @Slf4j
 @ControllerAdvice
@@ -31,10 +37,20 @@ public class GlobalExceptionHandler {
 
     /** Несуществующая страница — 404 */
     @ExceptionHandler(NoResourceFoundException.class)
-    public String handleNoPage(HttpServletRequest request, Model model, HttpServletResponse response) {
+    public ModelAndView handleNoPage(HttpServletRequest request, HttpServletResponse response) {
         log.warn("Запрошена несуществующая страница {}", request.getRequestURI());
-        return showError(model, response, 404, "Страница не найдена",
+        return errorView(request, response, 404, "Страница не найдена",
                 "Такой страницы не существует.", "Проверьте адрес или перейдите на главную.");
+    }
+
+    /** Неверный HTTP-метод, например GET на адрес, который принимает только POST — 405 */
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ModelAndView handleMethodNotSupported(HttpRequestMethodNotSupportedException ex,
+                                                 HttpServletRequest request, HttpServletResponse response) {
+        log.warn("Метод {} не поддерживается для {}", ex.getMethod(), request.getRequestURI());
+        return errorView(request, response, 405, "Действие недоступно",
+                "Метод " + ex.getMethod() + " не поддерживается для этого адреса.",
+                "Воспользуйтесь кнопками на странице.");
     }
 
     /** Ошибки бронирования и некорректные данные — 400 */
@@ -62,6 +78,23 @@ public class GlobalExceptionHandler {
         log.error("Непредвиденная ошибка при обработке {} {}", request.getMethod(), request.getRequestURI(), ex);
         return showError(model, response, 500, "Внутренняя ошибка",
                 "Что-то пошло не так на сервере.", "Попробуйте повторить действие позже.");
+    }
+
+    /** HTML-страница ошибки для сайта или JSON (ApiError) для адресов /api/** */
+    private ModelAndView errorView(HttpServletRequest request, HttpServletResponse response, int status,
+                                   String title, String message, String hint) {
+        response.setStatus(status);
+        if (request.getRequestURI().startsWith(request.getContextPath() + "/api/")) {
+            JacksonJsonView json = new JacksonJsonView();
+            json.setExtractValueFromSingleKeyModel(true);
+            return new ModelAndView(json, "error", ApiError.of(status, title, message, request.getRequestURI()));
+        }
+        ModelAndView mav = new ModelAndView("error");
+        mav.addObject("status", status);
+        mav.addObject("title", title);
+        mav.addObject("message", message);
+        mav.addObject("hint", hint);
+        return mav;
     }
 
     private String showError(Model model, HttpServletResponse response, int status,
