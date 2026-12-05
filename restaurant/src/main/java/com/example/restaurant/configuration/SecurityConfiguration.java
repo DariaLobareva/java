@@ -3,7 +3,6 @@ package com.example.restaurant.configuration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
@@ -20,12 +19,17 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.GET, "/", "/restaurants", "/restaurants/*", "/about").permitAll()
                         .requestMatchers("/login", "/register", "/css/**", "/js/**", "/images/**", "/error").permitAll()
                         // только администратор
-                        .requestMatchers("/admin/**", "/statistics/**").hasRole("ADMIN")
+                        .requestMatchers("/admin/**", "/statistics", "/statistics/**").hasRole("ADMIN")
                         // всё остальное (бронирование, профиль, отзывы) — только после входа
                         .anyRequest().authenticated()
                 )
-                // вход через форму (пока стандартная страница Spring)
-                .formLogin(Customizer.withDefaults())
+                // вход через свою страницу /login
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        .defaultSuccessUrl("/", false)
+                        .failureUrl("/login?error")
+                        .permitAll()
+                )
                 // выход
                 .logout(logout -> logout
                         .logoutSuccessUrl("/")

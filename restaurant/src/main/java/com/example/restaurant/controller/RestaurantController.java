@@ -21,7 +21,7 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class RestaurantController {
 
-    private static final Set<String> SORT_FIELDS = Set.of("name", "city", "cuisine", "rating");
+    private static final Set<String> SORT_FIELDS = Set.of("name", "city", "rating");
 
     private final RestaurantService restaurantService;
     private final TableService tableService;

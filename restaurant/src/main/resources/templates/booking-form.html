@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Бронирование')}"></head>
+<body>
+<header th:replace="~{fragments :: header(true)}"></header>
+
+<main class="page-main">
+    <div class="container container--narrow">
+        <div class="page-head">
+            <a th:href="@{/restaurants/{id}(id=${restaurant.id})}" class="link">← К ресторану</a>
+            <p class="section__label">Бронирование столика</p>
+            <h1 class="page-title" th:text="${restaurant.name}">Мама в Риме</h1>
+            <p class="muted">
+                Ресторан работает с <span th:text="${restaurant.openTime}">10:00</span>
+                до <span th:text="${restaurant.closeTime}">23:00</span>
+            </p>
+        </div>
+
+        <div th:replace="~{fragments :: flash}"></div>
+
+        <!-- ===== Шаг 1: зона, дата, время, гости ===== -->
+        <div class="panel">
+            <h2 class="panel__title"><span class="step">1</span> Когда и где хотите сидеть?</h2>
+
+            <!-- GET-форма: параметры попадут в адрес, контроллер найдёт свободные столики -->
+            <form th:action="@{/bookings/new}" method="get" class="form">
+                <input type="hidden" name="restaurantId" th:value="${restaurant.id}">
+
+                <div class="form__grid">
+                    <div class="field">
+                        <label for="zone" class="field__label">Зона</label>
+                        <select id="zone" name="zone" class="input">
+                            <option value="">Любая зона</option>
+                            <option th:each="z : ${zones}" th:value="${z}" th:text="${z.title}"
+                                    th:selected="${z == zone}">Веранда</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="date" class="field__label">Дата *</label>
+                        <input type="date" id="date" name="date" class="input" required data-min-today
+                               th:value="${form.bookingDate}">
+                    </div>
+                    <div class="field">
+                        <label for="start" class="field__label">Время с *</label>
+                        <input type="time" id="start" name="start" class="input" required step="1800"
+                               th:value="${form.startTime}">
+                    </div>
+                    <div class="field">
+                        <label for="end" class="field__label">Время до *</label>
+                        <input type="time" id="end" name="end" class="input" required step="1800"
+                               th:value="${form.endTime}">
+                    </div>
+                    <div class="field">
+                        <label for="guests" class="field__label">Количество гостей *</label>
+                        <input type="number" id="guests" name="guests" class="input" required min="1" max="20"
+                               th:value="${form.guestsCount}">
+                    </div>
+                </div>
+                <button type="submit" class="btn">Найти свободные места</button>
+            </form>
+        </div>
+
+        <!-- ===== Шаг 2: выбор столика ===== -->
+        <div class="panel" th:if="${searched != null and !#lists.isEmpty(availableTables)}">
+            <h2 class="panel__title"><span class="step">2</span> Выберите столик</h2>
+
+            <form th:action="@{/bookings}" th:object="${form}" method="post" class="form">
+                <!-- Данные из шага 1 передаём скрыто -->
+                <input type="hidden" name="restaurantId" th:value="${restaurant.id}">
+                <input type="hidden" name="zone" th:value="${zone}">
+                <input type="hidden" th:field="*{bookingDate}">
+                <input type="hidden" th:field="*{startTime}">
+                <input type="hidden" th:field="*{endTime}">
+                <input type="hidden" th:field="*{guestsCount}">
+
+                <div class="alert alert--error" th:if="${#fields.hasAnyErrors()}">
+                    <p th:each="err : ${#fields.allErrors()}" th:text="${err}">Ошибка</p>
+                </div>
+
+                <div class="table-choice">
+                    <label class="table-option" th:each="t, st : ${availableTables}">
+                        <input type="radio" name="tableId" th:value="${t.id}" th:checked="${st.first}">
+                        <span class="table-option__body">
+                            <strong th:text="${t.zone.name() == 'PS5_ROOM'} ? 'Комната с PS5' : 'Столик №' + ${t.number}">Столик №1</strong>
+                            <span th:text="${t.zone.title}">Веранда</span>
+                            <span class="muted" th:text="'до ' + ${t.seats} + ' гостей'">до 4 гостей</span>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="field">
+                    <label for="comment" class="field__label">Пожелания</label>
+                    <textarea id="comment" th:field="*{comment}" class="input" rows="3" maxlength="255"
+                              placeholder="День рождения, детский стул, столик у окна…"></textarea>
+                </div>
+
+                <p class="booking-summary">
+                    📅 <strong th:text="${#temporals.format(form.bookingDate, 'dd.MM.yyyy')}">30.11.2026</strong>,
+                    🕒 <strong th:text="${form.startTime} + ' – ' + ${form.endTime}">19:00 – 21:00</strong>,
+                    👥 <strong th:text="${form.guestsCount}">2</strong> гост.
+                </p>
+
+                <button type="submit" class="btn">Забронировать</button>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

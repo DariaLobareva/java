@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Сеть итальянских ресторанов')}">
+    <meta charset="UTF-8">
+    <title>Вкус Италии</title>
+    <link rel="stylesheet" href="../static/css/style.css">
+</head>
+<body>
+
+<!-- ===================== ШАПКА (прозрачная поверх фото) ===================== -->
+<header th:replace="~{fragments :: header(false)}"></header>
+
+<!-- ===================== ГЛАВНЫЙ ЭКРАН ===================== -->
+<section class="hero">
+    <div class="hero__overlay"></div>
+    <div class="container hero__content">
+        <p class="hero__label">Сеть итальянских ресторанов</p>
+        <h1 class="hero__title">Вкус Италии</h1>
+        <div class="flag"><span></span><span></span><span></span></div>
+        <p class="hero__script">Италия, которую можно попробовать</p>
+        <p class="hero__text">
+            Домашняя паста, неаполитанская пицца и тёплая атмосфера —
+            выберите ресторан и забронируйте столик онлайн.
+        </p>
+        <div class="hero__buttons">
+            <a href="#restaurants" class="btn">Выбрать ресторан</a>
+            <a href="/register" th:href="@{/register}" class="btn btn--light"
+               sec:authorize="isAnonymous()">Зарегистрироваться</a>
+            <a href="/bookings/my" th:href="@{/bookings/my}" class="btn btn--light"
+               sec:authorize="isAuthenticated()">Мои бронирования</a>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== О СЕТИ ===================== -->
+<section class="section" id="about">
+    <div class="container about">
+        <div class="about__text reveal">
+            <p class="section__label">О нас</p>
+            <h2 class="section__title">Итальянское гостеприимство в Москве</h2>
+            <p>
+                «Вкус Италии» — сеть ресторанов, где каждый найдёт свою Италию.
+                Уютный семейный ресторан «Мама в Риме» с домашней кухней и
+                атмосферный «Папа в Милане» со вкусом большого итальянского города.
+            </p>
+            <p>
+                Мы готовим по традиционным рецептам, используем свежие продукты
+                и ждём вас каждый день с 10:00 до 23:00.
+            </p>
+            <div class="stats">
+                <div class="stats__item">
+                    <span class="stats__number" th:text="${#lists.size(restaurants)}">3</span>
+                    <span class="stats__label">ресторана</span>
+                </div>
+                <div class="stats__item">
+                    <span class="stats__number">12</span>
+                    <span class="stats__label">часов в день</span>
+                </div>
+                <div class="stats__item">
+                    <span class="stats__number">40+</span>
+                    <span class="stats__label">блюд в меню</span>
+                </div>
+            </div>
+        </div>
+        <div class="about__image reveal">
+            <img src="../static/images/franchise.jpg" th:src="@{/images/franchise.jpg}" alt="Интерьер ресторана">
+        </div>
+    </div>
+</section>
+
+<!-- ===================== РЕСТОРАНЫ ===================== -->
+<section class="section section--sand" id="restaurants">
+    <div class="container">
+        <div class="section__head reveal">
+            <p class="section__label">Наши рестораны</p>
+            <h2 class="section__title">Выберите свой ресторан</h2>
+            <p class="section__subtitle">У каждого ресторана своя атмосфера, меню и зоны для гостей</p>
+        </div>
+
+        <div class="restaurants">
+            <!-- Карточка повторяется для каждого ресторана из базы -->
+            <article class="card reveal" th:each="r : ${restaurants}">
+                <a href="#" th:href="@{/restaurants/{id}(id=${r.id})}" class="card__image">
+                    <img src="../static/images/restaurant1.jpg"
+                         th:src="${r.imageUrl != null} ? @{${r.imageUrl}} : @{/images/interior.jpg}"
+                         th:alt="${r.name}" alt="Ресторан"
+                         onerror="this.src='/images/interior.jpg'">
+                </a>
+                <div class="card__body">
+                    <p class="card__theme" th:text="${r.theme}">Тематика ресторана</p>
+                    <h3 class="card__title" th:text="${r.name}">Мама в Риме</h3>
+                    <p class="card__text" th:text="${r.description}">Описание ресторана.</p>
+                    <ul class="card__info">
+                        <li>📍 <span th:text="${r.address}">ул. Тверская, 10</span></li>
+                        <li>📞 <span th:text="${r.phone}">+7 (495) 111-11-11</span></li>
+                        <li>🕒 <span th:text="${r.openTime} + ' – ' + ${r.closeTime}">10:00 – 23:00</span></li>
+                    </ul>
+                    <div class="card__buttons">
+                        <a href="#" th:href="@{/restaurants/{id}(id=${r.id})}" class="btn btn--outline">Подробнее</a>
+                        <a href="#" th:href="@{/bookings/new(restaurantId=${r.id})}" class="btn">Забронировать</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Пример второй карточки — виден только при открытии файла без сервера -->
+            <article class="card reveal" th:remove="all">
+                <a href="#" class="card__image"><img src="../static/images/restaurant2.jpg" alt=""></a>
+                <div class="card__body">
+                    <p class="card__theme">Ресторан с летней верандой</p>
+                    <h3 class="card__title">Папа в Милане</h3>
+                    <p class="card__text">Вкус большого итальянского города.</p>
+                    <ul class="card__info">
+                        <li>📍 <span>Пятницкая ул., 25</span></li>
+                        <li>📞 <span>+7 (495) 222-22-22</span></li>
+                        <li>🕒 <span>10:00 – 23:00</span></li>
+                    </ul>
+                    <div class="card__buttons">
+                        <a href="#" class="btn btn--outline">Подробнее</a>
+                        <a href="#" class="btn">Забронировать</a>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        <p class="empty" th:if="${#lists.isEmpty(restaurants)}">Рестораны скоро появятся</p>
+    </div>
+</section>
+
+<!-- ===================== БЛЮДА ===================== -->
+<section class="section" id="dishes">
+    <div class="container">
+        <div class="section__head reveal">
+            <p class="section__label">Наша кухня</p>
+            <h2 class="section__title">Любимые блюда гостей</h2>
+            <p class="section__subtitle">Нажмите на фото, чтобы рассмотреть его поближе</p>
+        </div>
+
+        <div class="dishes">
+            <figure class="dish dish--big reveal">
+                <img src="../static/images/dish-pizza.jpg" th:src="@{/images/dish-pizza.jpg}"
+                     alt="Пицца Прошутто Крудо" data-lightbox>
+                <figcaption><span>Пицца Прошутто Крудо</span><small>Папа в Милане</small></figcaption>
+            </figure>
+            <figure class="dish reveal">
+                <img src="../static/images/dish-carbonara.jpg" th:src="@{/images/dish-carbonara.jpg}"
+                     alt="Карбонара по-римски" data-lightbox>
+                <figcaption><span>Карбонара по-римски</span><small>Мама в Риме</small></figcaption>
+            </figure>
+            <figure class="dish reveal">
+                <img src="../static/images/dish-bruschetta.jpg" th:src="@{/images/dish-bruschetta.jpg}"
+                     alt="Брускетта с томатами" data-lightbox>
+                <figcaption><span>Брускетта с томатами</span><small>Мама в Риме</small></figcaption>
+            </figure>
+            <figure class="dish reveal">
+                <img src="../static/images/dish-lasagna.jpg" th:src="@{/images/dish-lasagna.jpg}"
+                     alt="Лазанья болоньезе" data-lightbox>
+                <figcaption><span>Лазанья болоньезе</span><small>Мама в Риме</small></figcaption>
+            </figure>
+            <figure class="dish reveal">
+                <img src="../static/images/dish-milanese.jpg" th:src="@{/images/dish-milanese.jpg}"
+                     alt="Миланская котлета" data-lightbox>
+                <figcaption><span>Миланская котлета</span><small>Папа в Милане</small></figcaption>
+            </figure>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== ПРИЗЫВ К БРОНИРОВАНИЮ ===================== -->
+<section class="cta">
+    <div class="container cta__inner reveal">
+        <p class="cta__script">Buon appetito!</p>
+        <h2 class="cta__title">Забронируйте столик за пару минут</h2>
+        <p class="cta__text">Выберите ресторан, зону, дату и время — мы подтвердим бронь.</p>
+        <a href="#restaurants" class="btn">Выбрать ресторан</a>
+    </div>
+</section>
+
+<!-- ===================== ПОДВАЛ ===================== -->
+<footer th:replace="~{fragments :: footer}"></footer>
+
+<!-- Окно увеличенного фото и скрипт -->
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

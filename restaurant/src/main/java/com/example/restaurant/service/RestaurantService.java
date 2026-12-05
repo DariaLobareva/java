@@ -27,8 +27,8 @@ public class RestaurantService {
             return restaurantRepository.findAll(sort);
         }
         return restaurantRepository
-                .findByNameContainingIgnoreCaseOrCityContainingIgnoreCaseOrCuisineContainingIgnoreCaseOrThemeContainingIgnoreCase(
-                        search, search, search, search, sort);
+                .findByNameContainingIgnoreCaseOrCityContainingIgnoreCaseOrThemeContainingIgnoreCase(
+                        search, search, search, sort);
     }
 
     public Restaurant findById(Long id) {

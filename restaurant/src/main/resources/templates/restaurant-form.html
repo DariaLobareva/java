@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${restaurant.id == null} ? 'Новый ресторан' : 'Изменение ресторана')}"></head>
+<body>
+<header th:replace="~{fragments :: header(true)}"></header>
+
+<main class="page-main">
+  <div class="container container--narrow">
+    <nav th:replace="~{fragments :: adminNav('restaurants')}"></nav>
+
+    <div class="page-head">
+      <a th:href="@{/restaurants}" class="link">← К списку ресторанов</a>
+      <h1 class="page-title" th:text="${restaurant.id == null} ? 'Новый ресторан' : 'Изменение ресторана'">Новый ресторан</h1>
+    </div>
+
+    <div class="alert alert--error" th:if="${error}" th:text="${error}">Ошибка</div>
+
+    <div class="panel">
+      <form th:action="@{/admin/restaurants/save}" th:object="${restaurant}" method="post" class="form">
+        <!-- id пустой — создаём новый, заполнен — изменяем существующий -->
+        <input type="hidden" th:field="*{id}">
+
+        <div class="form__grid">
+          <div class="field">
+            <label for="name" class="field__label">Название *</label>
+            <input type="text" id="name" th:field="*{name}" class="input" required maxlength="100">
+          </div>
+          <div class="field">
+            <label for="theme" class="field__label">Тематика / слоган</label>
+            <input type="text" id="theme" th:field="*{theme}" class="input" maxlength="100">
+          </div>
+          <div class="field">
+            <label for="city" class="field__label">Город *</label>
+            <input type="text" id="city" th:field="*{city}" class="input" required maxlength="50">
+          </div>
+          <div class="field">
+            <label for="address" class="field__label">Адрес *</label>
+            <input type="text" id="address" th:field="*{address}" class="input" required maxlength="200">
+          </div>
+          <div class="field">
+            <label for="phone" class="field__label">Телефон</label>
+            <input type="tel" id="phone" th:field="*{phone}" class="input" maxlength="20">
+          </div>
+          <div class="field field--row">
+            <div>
+              <label for="openTime" class="field__label">Открытие</label>
+              <input type="time" id="openTime" th:field="*{openTime}" class="input">
+            </div>
+            <div>
+              <label for="closeTime" class="field__label">Закрытие</label>
+              <input type="time" id="closeTime" th:field="*{closeTime}" class="input">
+            </div>
+          </div>
+          <div class="field">
+            <label for="imageUrl" class="field__label">Фото ресторана (путь)</label>
+            <input type="text" id="imageUrl" th:field="*{imageUrl}" class="input"
+                   placeholder="/images/restaurant1.jpg">
+          </div>
+          <div class="field">
+            <label for="menuImageUrl" class="field__label">Фото меню (путь)</label>
+            <input type="text" id="menuImageUrl" th:field="*{menuImageUrl}" class="input"
+                   placeholder="/images/menu1.jpg">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="description" class="field__label">Описание</label>
+          <textarea id="description" th:field="*{description}" class="input" rows="4"></textarea>
+        </div>
+
+        <p class="muted small">Картинки кладутся в папку <code>static/images</code>, а сюда пишется путь вида <code>/images/имя.jpg</code></p>
+
+        <div class="form__buttons">
+          <button type="submit" class="btn">Сохранить</button>
+          <a th:href="@{/restaurants}" class="btn btn--outline">Отмена</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

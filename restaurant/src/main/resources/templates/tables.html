@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Столики')}"></head>
+<body>
+<header th:replace="~{fragments :: header(true)}"></header>
+
+<main class="page-main">
+  <div class="container">
+    <nav th:replace="~{fragments :: adminNav('restaurants')}"></nav>
+
+    <div class="page-head">
+      <a th:href="@{/restaurants}" class="link">← К списку ресторанов</a>
+      <p class="section__label">Управление столиками</p>
+      <h1 class="page-title" th:text="${restaurant.name}">Мама в Риме</h1>
+    </div>
+
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <!-- ===== Добавить столик ===== -->
+    <div class="panel">
+      <h2 class="panel__title">Добавить столик</h2>
+      <form th:action="@{/admin/tables/save}" method="post" class="filters filters--form">
+        <input type="hidden" name="restaurantId" th:value="${restaurant.id}">
+        <div class="field">
+          <label class="field__label" for="number">Номер *</label>
+          <input type="number" id="number" name="number" class="input" min="1" required>
+        </div>
+        <div class="field">
+          <label class="field__label" for="seats">Мест *</label>
+          <input type="number" id="seats" name="seats" class="input" min="1" max="20" required>
+        </div>
+        <div class="field">
+          <label class="field__label" for="zone">Зона *</label>
+          <select id="zone" name="zone" class="input" required>
+            <option th:each="z : ${zones}" th:value="${z}" th:text="${z.title}">Веранда</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn--small">Добавить</button>
+      </form>
+    </div>
+
+    <!-- ===== Список столиков ===== -->
+    <div class="table-wrap" th:unless="${#lists.isEmpty(tables)}">
+      <table class="table">
+        <thead>
+        <tr>
+          <th>№</th>
+          <th>Зона</th>
+          <th>Мест</th>
+          <th>Доступен</th>
+          <th>Действия</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="t : ${tables}">
+          <td><strong th:text="${t.number}">1</strong></td>
+          <td th:text="${t.zone.title}">Веранда</td>
+          <td th:text="${t.seats}">4</td>
+          <td>
+                        <span class="badge" th:classappend="${t.active} ? 'badge--confirmed' : 'badge--cancelled'"
+                              th:text="${t.active} ? 'Да' : 'Нет'">Да</span>
+          </td>
+          <td class="table__actions">
+            <a th:href="@{/admin/tables/{id}/edit(id=${t.id})}" class="btn btn--small btn--outline">Изменить</a>
+            <form th:action="@{/admin/tables/{id}/delete(id=${t.id})}" method="post"
+                  th:attr="data-confirm='Удалить столик №' + ${t.number} + '?'">
+              <button type="submit" class="btn btn--small btn--danger">Удалить</button>
+            </form>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="empty-block" th:if="${#lists.isEmpty(tables)}"><p>Столиков пока нет</p></div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

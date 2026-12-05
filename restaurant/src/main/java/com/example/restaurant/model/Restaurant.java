@@ -36,9 +36,6 @@ public class Restaurant {
     @Column(length = 20)
     private String phone;
 
-    @Column(length = 50)
-    private String cuisine;
-
     @Column(name = "open_time")
     private LocalTime openTime;
 

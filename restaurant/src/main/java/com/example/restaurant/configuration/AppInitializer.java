@@ -32,10 +32,10 @@ public class AppInitializer implements CommandLineRunner {
         createUser("admin", "admin123", "Администратор системы", Role.ADMIN);
         createUser("guest", "guest123", "Петров Игорь Олегович", Role.GUEST);
 
-        // ===== Ресторан 1: зал на 1 и 2 этаже =====
-        Restaurant r1 = createRestaurant("Ресторан 1", "Двухэтажный ресторан",
-                "Уютный ресторан с залами на двух этажах.",
-                "ул. Тверская, 10", "+7 (495) 111-11-11", "Европейская",
+        // ===== Мама в Риме: зал на 1 и 2 этаже =====
+        Restaurant r1 = createRestaurant("Мама в Риме", "Как дома. Только в Риме",
+                "Уютный семейный ресторан с домашней итальянской кухней и залами на двух этажах.",
+                "ул. Тверская, 10", "+7 (495) 111-11-11",
                 "/images/restaurant1.jpg", "/images/menu1.jpg");
         createTable(r1, 1, 2, Zone.FLOOR_1);
         createTable(r1, 2, 4, Zone.FLOOR_1);
@@ -45,10 +45,10 @@ public class AppInitializer implements CommandLineRunner {
         createTable(r1, 6, 4, Zone.FLOOR_2);
         createTable(r1, 7, 8, Zone.FLOOR_2);
 
-        // ===== Ресторан 2: зал + веранда =====
-        Restaurant r2 = createRestaurant("Ресторан 2", "Ресторан с летней верандой",
-                "Ресторан с основным залом и открытой верандой.",
-                "Пятницкая ул., 25", "+7 (495) 222-22-22", "Итальянская",
+        // ===== Папа в Милане: зал + веранда =====
+        Restaurant r2 = createRestaurant("Папа в Милане", "Вкус большого итальянского города",
+                "Атмосферный ресторан с основным залом и летней верандой.",
+                "Пятницкая ул., 25", "+7 (495) 222-22-22",
                 "/images/restaurant2.jpg", "/images/menu2.jpg");
         createTable(r2, 1, 2, Zone.HALL);
         createTable(r2, 2, 4, Zone.HALL);
@@ -57,10 +57,10 @@ public class AppInitializer implements CommandLineRunner {
         createTable(r2, 5, 4, Zone.VERANDA);
         createTable(r2, 6, 4, Zone.VERANDA);
 
-        // ===== Ресторан 3: зал + комната с PS5 =====
+        // ===== Ресторан 3: зал + комната с PS5 (название и фото — позже) =====
         Restaurant r3 = createRestaurant("Ресторан 3", "Ресторан с игровой комнатой",
                 "Ресторан с залом и отдельной комнатой с PS5 для компании.",
-                "ул. Арбат, 5", "+7 (495) 333-33-33", "Американская",
+                "ул. Арбат, 5", "+7 (495) 333-33-33",
                 "/images/restaurant3.jpg", "/images/menu3.jpg");
         createTable(r3, 1, 2, Zone.HALL);
         createTable(r3, 2, 4, Zone.HALL);
@@ -81,7 +81,7 @@ public class AppInitializer implements CommandLineRunner {
     }
 
     private Restaurant createRestaurant(String name, String theme, String description, String address,
-                                        String phone, String cuisine, String imageUrl, String menuImageUrl) {
+                                        String phone, String imageUrl, String menuImageUrl) {
         Restaurant r = new Restaurant();
         r.setName(name);
         r.setTheme(theme);
@@ -89,7 +89,6 @@ public class AppInitializer implements CommandLineRunner {
         r.setCity("Москва");
         r.setAddress(address);
         r.setPhone(phone);
-        r.setCuisine(cuisine);
         r.setOpenTime(LocalTime.of(10, 0));
         r.setCloseTime(LocalTime.of(23, 0));
         r.setImageUrl(imageUrl);

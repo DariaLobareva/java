@@ -38,7 +38,7 @@ public class StatisticsService {
     public Map<String, Long> bookingsByStatus() {
         Map<String, Long> result = new LinkedHashMap<>();
         for (BookingStatus status : BookingStatus.values()) {
-            result.put(status.name(), bookingRepository.countByStatus(status));
+            result.put(status.getTitle(), bookingRepository.countByStatus(status));
         }
         return result;
     }

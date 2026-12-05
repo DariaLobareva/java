@@ -48,7 +48,7 @@ public class AdminController {
             return "redirect:/admin/users";
         }
         userService.changeRole(id, role);
-        redirect.addFlashAttribute("success", "Роль пользователя " + user.getFullName() + " изменена на " + role);
+        redirect.addFlashAttribute("success", "Роль пользователя " + user.getFullName() + " изменена на «" + role.getTitle() + "»");
         return "redirect:/admin/users";
     }
 

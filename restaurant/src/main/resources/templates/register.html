@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Регистрация')}"></head>
+<body>
+<header th:replace="~{fragments :: header(true)}"></header>
+
+<main class="page-main page-main--center">
+  <div class="auth-card auth-card--wide">
+    <p class="section__label">Новый гость</p>
+    <h1 class="auth-card__title">Регистрация</h1>
+    <div class="flag flag--center"><span></span><span></span><span></span></div>
+
+    <!-- th:object связывает форму с объектом RegistrationForm из контроллера -->
+    <form th:action="@{/register}" th:object="${form}" method="post" class="form" novalidate>
+
+      <!-- Общие ошибки (например, логин уже занят) -->
+      <div class="alert alert--error" th:if="${#fields.hasGlobalErrors()}">
+        <p th:each="err : ${#fields.globalErrors()}" th:text="${err}">Ошибка</p>
+      </div>
+
+      <div class="form__grid">
+        <div class="field">
+          <label for="login" class="field__label">Логин *</label>
+          <input type="text" id="login" th:field="*{login}" class="input"
+                 th:classappend="${#fields.hasErrors('login')} ? 'input--error'"
+                 placeholder="латиница, цифры, _">
+          <p class="field__error" th:if="${#fields.hasErrors('login')}" th:errors="*{login}">Ошибка</p>
+        </div>
+
+        <div class="field">
+          <label for="fullName" class="field__label">ФИО *</label>
+          <input type="text" id="fullName" th:field="*{fullName}" class="input"
+                 th:classappend="${#fields.hasErrors('fullName')} ? 'input--error'"
+                 placeholder="Иванов Иван Иванович">
+          <p class="field__error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Ошибка</p>
+        </div>
+
+        <div class="field">
+          <label for="password" class="field__label">Пароль *</label>
+          <input type="password" id="password" th:field="*{password}" class="input"
+                 th:classappend="${#fields.hasErrors('password')} ? 'input--error'"
+                 placeholder="не короче 6 символов">
+          <p class="field__error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Ошибка</p>
+        </div>
+
+        <div class="field">
+          <label for="confirmPassword" class="field__label">Повторите пароль *</label>
+          <input type="password" id="confirmPassword" th:field="*{confirmPassword}" class="input"
+                 th:classappend="${#fields.hasErrors('confirmPassword')} ? 'input--error'">
+          <p class="field__error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}">Ошибка</p>
+        </div>
+
+        <div class="field">
+          <label for="phone" class="field__label">Телефон</label>
+          <input type="tel" id="phone" th:field="*{phone}" class="input"
+                 th:classappend="${#fields.hasErrors('phone')} ? 'input--error'"
+                 placeholder="+7 (999) 123-45-67">
+          <p class="field__error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Ошибка</p>
+        </div>
+
+        <div class="field">
+          <label for="email" class="field__label">Email</label>
+          <input type="email" id="email" th:field="*{email}" class="input"
+                 th:classappend="${#fields.hasErrors('email')} ? 'input--error'"
+                 placeholder="mail@example.ru">
+          <p class="field__error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Ошибка</p>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn--wide">Зарегистрироваться</button>
+    </form>
+
+    <p class="auth-card__bottom">
+      Уже есть аккаунт? <a th:href="@{/login}" class="link">Войти</a>
+    </p>
+  </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

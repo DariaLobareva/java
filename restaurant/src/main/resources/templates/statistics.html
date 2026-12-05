@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Статистика')}"></head>
+<body>
+<header th:replace="~{fragments :: header(true)}"></header>
+
+<main class="page-main">
+  <div class="container">
+    <nav th:replace="~{fragments :: adminNav('statistics')}"></nav>
+
+    <div class="page-head">
+      <p class="section__label">Админ-панель</p>
+      <h1 class="page-title">Статистика</h1>
+    </div>
+
+    <!-- ===== Главные цифры ===== -->
+    <div class="stat-cards">
+      <div class="stat-card">
+        <span class="stat-card__label">Пользователей в системе</span>
+        <span class="stat-card__value" th:text="${totalUsers}">12</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-card__label">Всего бронирований</span>
+        <span class="stat-card__value" th:text="${totalBookings}">34</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-card__label">Среднее ожидание подтверждения</span>
+        <span class="stat-card__value" th:text="${averageWait} + ' мин'">15 мин</span>
+      </div>
+    </div>
+
+    <!-- ===== Диаграммы ===== -->
+    <div class="charts">
+      <div class="panel">
+        <h2 class="panel__title">Бронирования по ресторанам</h2>
+        <canvas id="chartRestaurants"></canvas>
+      </div>
+      <div class="panel">
+        <h2 class="panel__title">Бронирования по статусам</h2>
+        <canvas id="chartStatuses"></canvas>
+      </div>
+      <div class="panel">
+        <h2 class="panel__title">Популярное время (час начала)</h2>
+        <canvas id="chartHours"></canvas>
+      </div>
+      <div class="panel">
+        <h2 class="panel__title">Средний рейтинг ресторанов</h2>
+        <table class="table table--compact">
+          <thead><tr><th>Ресторан</th><th>Рейтинг</th></tr></thead>
+          <tbody>
+          <tr th:each="entry : ${ratings}">
+            <td th:text="${entry.key}">Мама в Риме</td>
+            <td th:text="${entry.value > 0} ? '⭐ ' + ${entry.value} : 'нет оценок'">⭐ 4.8</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<div th:replace="~{fragments :: scripts}"></div>
+
+<!-- Библиотека диаграмм Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<!-- th:inline="javascript" — Thymeleaf вставляет данные из контроллера прямо в JS -->
+<script th:inline="javascript">
+  const byRestaurant = /*[[${byRestaurant}]]*/ {};
+  const byStatus = /*[[${byStatus}]]*/ {};
+  const byHour = /*[[${byHour}]]*/ {};
+
+  const palette = ['#B85C38', '#78815A', '#D9B98F', '#6B3828', '#29231F'];
+
+  Chart.defaults.font.family = 'Manrope, Arial, sans-serif';
+  Chart.defaults.color = '#6B3828';
+
+  new Chart(document.getElementById('chartRestaurants'), {
+    type: 'bar',
+    data: {
+      labels: Object.keys(byRestaurant),
+      datasets: [{ label: 'Бронирований', data: Object.values(byRestaurant),
+        backgroundColor: '#B85C38', borderRadius: 8 }]
+    },
+    options: { plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+
+  new Chart(document.getElementById('chartStatuses'), {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(byStatus),
+      datasets: [{ data: Object.values(byStatus), backgroundColor: palette }]
+    },
+    options: { plugins: { legend: { position: 'bottom' } } }
+  });
+
+  new Chart(document.getElementById('chartHours'), {
+    type: 'bar',
+    data: {
+      labels: Object.keys(byHour).map(h => h + ':00'),
+      datasets: [{ label: 'Бронирований', data: Object.values(byHour),
+        backgroundColor: '#78815A', borderRadius: 8 }]
+    },
+    options: { plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+</script>
+</body>
+</html>
