@@ -5,6 +5,7 @@ import com.example.restaurant.exception.NotFoundException;
 import com.example.restaurant.model.*;
 import com.example.restaurant.repository.BookingRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,6 +14,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class BookingService {
@@ -67,7 +69,10 @@ public class BookingService {
         booking.setGuestsCount(guests);
         booking.setComment(comment);
         booking.setStatus(BookingStatus.NEW);
-        return bookingRepository.save(booking);
+        Booking saved = bookingRepository.save(booking);
+        log.info("Создана бронь id={} пользователем '{}': ресторан id={}, столик №{}, {} {}-{}, гостей {}",
+                saved.getId(), user.getLogin(), restaurant.getId(), table.getNumber(), date, start, end, guests);
+        return saved;
     }
 
     public Booking findById(Long id) {
@@ -93,6 +98,7 @@ public class BookingService {
         checkStatus(booking, BookingStatus.NEW);
         booking.setStatus(BookingStatus.CONFIRMED);
         booking.setProcessedAt(LocalDateTime.now());
+        log.info("Бронь id={} подтверждена", bookingId);
     }
 
     @Transactional
@@ -105,6 +111,7 @@ public class BookingService {
         booking.setStatus(BookingStatus.REJECTED);
         booking.setRejectReason(reason);
         booking.setProcessedAt(LocalDateTime.now());
+        log.info("Бронь id={} отклонена, причина: {}", bookingId, reason);
     }
 
     @Transactional
@@ -112,6 +119,7 @@ public class BookingService {
         Booking booking = findById(bookingId);
         checkStatus(booking, BookingStatus.CONFIRMED);
         booking.setStatus(BookingStatus.COMPLETED);
+        log.info("Бронь id={} завершена (визит состоялся)", bookingId);
     }
 
     @Transactional
@@ -124,6 +132,7 @@ public class BookingService {
             throw new BookingException("Это бронирование уже нельзя отменить");
         }
         booking.setStatus(BookingStatus.CANCELLED);
+        log.info("Бронь id={} отменена пользователем '{}'", bookingId, user.getLogin());
     }
 
     private void checkStatus(Booking booking, BookingStatus expected) {

@@ -7,6 +7,7 @@ import com.example.restaurant.model.Zone;
 import com.example.restaurant.service.RestaurantService;
 import com.example.restaurant.service.TableService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /** Управление столиками — только администратор */
+@Slf4j
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/admin")
@@ -51,6 +53,7 @@ public class TableController {
         Restaurant restaurant = restaurantService.findById(restaurantId);
 
         if (number == null || number < 1) {
+            log.warn("Столик не сохранён: некорректный номер {}", number);
             redirect.addFlashAttribute("error", "Укажите номер столика (положительное число)");
             return "redirect:/admin/restaurants/" + restaurantId + "/tables";
         }
@@ -66,6 +69,7 @@ public class TableController {
             tableService.save(table);
             redirect.addFlashAttribute("success", "Столик №" + number + " сохранён");
         } catch (BookingException e) {
+            log.warn("Столик не сохранён: {}", e.getMessage());
             redirect.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/admin/restaurants/" + restaurantId + "/tables";
@@ -79,6 +83,7 @@ public class TableController {
             tableService.delete(id);
             redirect.addFlashAttribute("success", "Столик удалён");
         } catch (DataIntegrityViolationException e) {
+            log.warn("Не удалось удалить столик id={}: на него есть брони", id);
             redirect.addFlashAttribute("error",
                     "Нельзя удалить столик, на который есть брони. Сделайте его недоступным.");
         }

@@ -2,16 +2,19 @@ package com.example.restaurant.service;
 
 import com.example.restaurant.exception.BookingException;
 import com.example.restaurant.exception.NotFoundException;
+import com.example.restaurant.logging.LogMasker;
 import com.example.restaurant.model.Role;
 import com.example.restaurant.model.User;
 import com.example.restaurant.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserService {
@@ -34,7 +37,10 @@ public class UserService {
         user.setPhone(phone);
         user.setEmail(email);
         user.setRole(Role.GUEST);
-        return userRepository.save(user);
+        User saved = userRepository.save(user);
+        log.info("Зарегистрирован пользователь '{}' (id={}, телефон {}, email {})",
+                login, saved.getId(), LogMasker.phone(phone), LogMasker.email(email));
+        return saved;
     }
 
     public User findByLogin(String login) {
@@ -57,7 +63,9 @@ public class UserService {
     @Transactional
     public void changeRole(Long userId, Role role) {
         User user = findById(userId);
+        Role oldRole = user.getRole();
         user.setRole(role);
+        log.info("Роль пользователя '{}' (id={}) изменена: {} -> {}", user.getLogin(), userId, oldRole, role);
     }
 
     @Transactional
@@ -66,11 +74,16 @@ public class UserService {
         user.setFullName(fullName);
         user.setPhone(phone);
         user.setEmail(email);
+        log.info("Пользователь '{}' обновил профиль (телефон {}, email {})",
+                login, LogMasker.phone(phone), LogMasker.email(email));
     }
 
     @Transactional
     public void delete(Long id) {
-        userRepository.deleteById(id);
+        User user = findById(id);
+        userRepository.delete(user);
+        userRepository.flush();
+        log.info("Пользователь '{}' (id={}) удалён", user.getLogin(), id);
     }
 
     public long count() {

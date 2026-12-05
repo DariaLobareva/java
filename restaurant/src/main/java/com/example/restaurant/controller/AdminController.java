@@ -4,6 +4,7 @@ import com.example.restaurant.model.Role;
 import com.example.restaurant.model.User;
 import com.example.restaurant.service.UserService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -15,6 +16,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /** Управление пользователями и ролями — только администратор */
+@Slf4j
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/admin/users")
@@ -44,6 +46,7 @@ public class AdminController {
                              Principal principal, RedirectAttributes redirect) {
         User user = userService.findById(id);
         if (user.getLogin().equals(principal.getName())) {
+            log.warn("Администратор '{}' попытался изменить роль самому себе", principal.getName());
             redirect.addFlashAttribute("error", "Нельзя изменить роль самому себе");
             return "redirect:/admin/users";
         }
@@ -56,6 +59,7 @@ public class AdminController {
     public String delete(@PathVariable Long id, Principal principal, RedirectAttributes redirect) {
         User user = userService.findById(id);
         if (user.getLogin().equals(principal.getName())) {
+            log.warn("Администратор '{}' попытался удалить самого себя", principal.getName());
             redirect.addFlashAttribute("error", "Нельзя удалить самого себя");
             return "redirect:/admin/users";
         }
@@ -63,6 +67,7 @@ public class AdminController {
             userService.delete(id);
             redirect.addFlashAttribute("success", "Пользователь удалён");
         } catch (DataIntegrityViolationException e) {
+            log.warn("Не удалось удалить пользователя id={}: есть связанные данные", id);
             redirect.addFlashAttribute("error",
                     "Нельзя удалить пользователя, у которого есть бронирования или ресторан");
         }

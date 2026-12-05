@@ -2,6 +2,7 @@ package com.example.restaurant.controller;
 
 import com.example.restaurant.service.UserService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,6 +13,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.security.Principal;
 
 /** Личные данные пользователя */
+@Slf4j
 @Controller
 @RequiredArgsConstructor
 public class ProfileController {
@@ -31,6 +33,7 @@ public class ProfileController {
                          Principal principal,
                          RedirectAttributes redirect) {
         if (fullName.isBlank()) {
+            log.warn("Пользователь '{}' отправил пустое ФИО", principal.getName());
             redirect.addFlashAttribute("error", "ФИО не может быть пустым");
             return "redirect:/profile";
         }

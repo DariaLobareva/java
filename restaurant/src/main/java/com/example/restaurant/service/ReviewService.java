@@ -7,11 +7,13 @@ import com.example.restaurant.model.Review;
 import com.example.restaurant.model.User;
 import com.example.restaurant.repository.ReviewRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ReviewService {
@@ -40,7 +42,10 @@ public class ReviewService {
         review.setBooking(booking);
         review.setRating(rating);
         review.setText(text);
-        return reviewRepository.save(review);
+        Review saved = reviewRepository.save(review);
+        log.info("Пользователь '{}' оставил отзыв id={} к брони id={}, оценка {}",
+                user.getLogin(), saved.getId(), bookingId, rating);
+        return saved;
     }
 
     public List<Review> findByRestaurant(Long restaurantId) {

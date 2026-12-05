@@ -7,6 +7,7 @@ import com.example.restaurant.model.Zone;
 import com.example.restaurant.repository.BookingRepository;
 import com.example.restaurant.repository.RestaurantTableRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,6 +15,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class TableService {
@@ -61,15 +63,26 @@ public class TableService {
             throw new BookingException("Выберите зону");
         }
         boolean isNew = table.getId() == null;
-        if (isNew && tableRepository.existsByRestaurantIdAndNumber(
-                table.getRestaurant().getId(), table.getNumber())) {
+        Long restaurantId = table.getRestaurant().getId();
+        // номер столика уникален в пределах ресторана — и при создании, и при редактировании
+        boolean duplicate = isNew
+                ? tableRepository.existsByRestaurantIdAndNumber(restaurantId, table.getNumber())
+                : tableRepository.existsByRestaurantIdAndNumberAndIdNot(restaurantId, table.getNumber(), table.getId());
+        if (duplicate) {
             throw new BookingException("Столик №" + table.getNumber() + " уже есть в этом ресторане");
         }
-        return tableRepository.save(table);
+        RestaurantTable saved = tableRepository.save(table);
+        log.info("Столик id={} (№{}, мест {}, зона {}, активен {}) ресторана id={} {}", saved.getId(),
+                saved.getNumber(), saved.getSeats(), saved.getZone(), saved.getActive(), restaurantId,
+                isNew ? "создан" : "изменён");
+        return saved;
     }
 
     @Transactional
     public void delete(Long id) {
-        tableRepository.delete(findById(id));
+        RestaurantTable table = findById(id);
+        tableRepository.delete(table);
+        tableRepository.flush();
+        log.info("Столик id={} (№{}) удалён", id, table.getNumber());
     }
 }

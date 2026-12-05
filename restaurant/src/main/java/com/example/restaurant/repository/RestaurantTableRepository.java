@@ -20,6 +20,8 @@ public interface RestaurantTableRepository extends JpaRepository<RestaurantTable
 
     boolean existsByRestaurantIdAndNumber(Long restaurantId, Integer number);
 
+    boolean existsByRestaurantIdAndNumberAndIdNot(Long restaurantId, Integer number, Long id);
+
     /** Какие зоны есть в ресторане */
     @Query("SELECT DISTINCT t.zone FROM RestaurantTable t WHERE t.restaurant.id = :restaurantId")
     List<Zone> findZonesByRestaurantId(@Param("restaurantId") Long restaurantId);

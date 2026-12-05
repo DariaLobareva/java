@@ -8,6 +8,7 @@ import com.example.restaurant.service.ReviewService;
 import com.example.restaurant.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -16,6 +17,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 
+@Slf4j
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/reviews")
@@ -49,6 +51,7 @@ public class ReviewController {
             reviewService.create(form.getBookingId(), userService.findByLogin(principal.getName()),
                     form.getRating(), form.getText());
         } catch (BookingException e) {
+            log.warn("Отзыв к брони id={} не принят: {}", form.getBookingId(), e.getMessage());
             model.addAttribute("booking", booking);
             model.addAttribute("error", e.getMessage());
             return "review-form";

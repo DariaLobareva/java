@@ -5,6 +5,7 @@ import com.example.restaurant.service.RestaurantService;
 import com.example.restaurant.service.ReviewService;
 import com.example.restaurant.service.TableService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -17,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+@Slf4j
 @Controller
 @RequiredArgsConstructor
 public class RestaurantController {
@@ -94,12 +96,14 @@ public class RestaurantController {
                        Model model,
                        RedirectAttributes redirect) {
         if (isBlank(restaurant.getName()) || isBlank(restaurant.getCity()) || isBlank(restaurant.getAddress())) {
+            log.warn("Ресторан не сохранён: не заполнены обязательные поля");
             model.addAttribute("error", "Заполните название, город и адрес");
             return "restaurant-form";
         }
         try {
             restaurantService.save(restaurant);
         } catch (IllegalArgumentException e) {
+            log.warn("Ресторан не сохранён: {}", e.getMessage());
             model.addAttribute("error", e.getMessage());
             return "restaurant-form";
         }
@@ -113,6 +117,7 @@ public class RestaurantController {
             restaurantService.delete(id);
             redirect.addFlashAttribute("success", "Ресторан удалён");
         } catch (DataIntegrityViolationException e) {
+            log.warn("Не удалось удалить ресторан id={}: у него есть столики", id);
             redirect.addFlashAttribute("error",
                     "Нельзя удалить ресторан, у которого есть столики. Сначала удалите столики.");
         }

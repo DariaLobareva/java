@@ -5,12 +5,14 @@ import com.example.restaurant.model.Restaurant;
 import com.example.restaurant.repository.RestaurantRepository;
 import com.example.restaurant.repository.ReviewRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class RestaurantService {
@@ -42,12 +44,18 @@ public class RestaurantService {
                 && !restaurant.getOpenTime().isBefore(restaurant.getCloseTime())) {
             throw new IllegalArgumentException("Время открытия должно быть раньше времени закрытия");
         }
-        return restaurantRepository.save(restaurant);
+        boolean isNew = restaurant.getId() == null;
+        Restaurant saved = restaurantRepository.save(restaurant);
+        log.info("Ресторан id={} «{}» {}", saved.getId(), saved.getName(), isNew ? "создан" : "изменён");
+        return saved;
     }
 
     @Transactional
     public void delete(Long id) {
-        restaurantRepository.delete(findById(id));
+        Restaurant restaurant = findById(id);
+        restaurantRepository.delete(restaurant);
+        restaurantRepository.flush();
+        log.info("Ресторан id={} «{}» удалён", id, restaurant.getName());
     }
 
     public Double averageRating(Long restaurantId) {

@@ -13,6 +13,7 @@ import com.example.restaurant.service.TableService;
 import com.example.restaurant.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -26,6 +27,7 @@ import java.time.LocalTime;
 import java.util.Comparator;
 import java.util.List;
 
+@Slf4j
 @Controller
 @RequiredArgsConstructor
 public class BookingController {
@@ -77,6 +79,7 @@ public class BookingController {
             bookingService.create(user, form.getTableId(), form.getBookingDate(), form.getStartTime(),
                     form.getEndTime(), form.getGuestsCount(), form.getComment());
         } catch (BookingException e) {
+            log.warn("Бронь не создана для '{}': {}", principal.getName(), e.getMessage());
             model.addAttribute("error", e.getMessage());
             fillBookingPage(restaurantId, zone, form, model);
             return "booking-form";
@@ -106,6 +109,7 @@ public class BookingController {
             bookingService.cancel(id, userService.findByLogin(principal.getName()));
             redirect.addFlashAttribute("success", "Бронирование отменено");
         } catch (BookingException e) {
+            log.warn("Бронь id={} не отменена пользователем '{}': {}", id, principal.getName(), e.getMessage());
             redirect.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/bookings/my";
@@ -192,6 +196,7 @@ public class BookingController {
             action.run();
             redirect.addFlashAttribute("success", successMessage);
         } catch (BookingException e) {
+            log.warn("Действие администратора с бронью не выполнено: {}", e.getMessage());
             redirect.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/admin/bookings";
