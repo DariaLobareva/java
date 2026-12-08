@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!--
+  Главное окно. Единый интерфейс для всех ролей с разграничением доступа:
+  вкладки администратора скрываются для обычного пользователя.
+-->
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.example.restaurant.client.controller.MainController">
+    <top>
+        <VBox>
+            <MenuBar>
+                <Menu text="Файл">
+                    <MenuItem text="Обновить данные" accelerator="F5" onAction="#onRefresh"/>
+                    <SeparatorMenuItem/>
+                    <MenuItem text="Сменить пользователя" onAction="#onLogout"/>
+                    <MenuItem text="Выход" onAction="#onExit"/>
+                </Menu>
+                <Menu fx:id="sectionsMenu" text="Разделы"/>
+                <Menu text="Справка">
+                    <MenuItem text="Об авторе" onAction="#onAbout"/>
+                </Menu>
+            </MenuBar>
+            <HBox styleClass="app-header" alignment="CENTER_LEFT" spacing="12">
+                <padding><Insets top="10" right="16" bottom="10" left="16"/></padding>
+                <Label text="Вкус Италии" styleClass="header-title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="userLabel" styleClass="header-user"/>
+                <Button text="Об авторе" styleClass="header-button" onAction="#onAbout"/>
+                <Button text="Выйти" styleClass="header-button" onAction="#onLogout"/>
+            </HBox>
+        </VBox>
+    </top>
+    <center>
+        <TabPane fx:id="tabs" tabClosingPolicy="UNAVAILABLE">
+            <Tab fx:id="restaurantsTab" text="Рестораны">
+                <fx:include fx:id="restaurants" source="restaurants.fxml"/>
+            </Tab>
+            <Tab fx:id="myBookingsTab" text="Мои бронирования">
+                <fx:include fx:id="myBookings" source="my-bookings.fxml"/>
+            </Tab>
+            <Tab fx:id="profileTab" text="Профиль">
+                <fx:include fx:id="profile" source="profile.fxml"/>
+            </Tab>
+            <Tab fx:id="adminBookingsTab" text="Все бронирования">
+                <fx:include fx:id="adminBookings" source="admin-bookings.fxml"/>
+            </Tab>
+            <Tab fx:id="tablesTab" text="Столики">
+                <fx:include fx:id="tables" source="tables.fxml"/>
+            </Tab>
+            <Tab fx:id="usersTab" text="Пользователи и роли">
+                <fx:include fx:id="users" source="users.fxml"/>
+            </Tab>
+            <Tab fx:id="statisticsTab" text="Статистика">
+                <fx:include fx:id="statistics" source="statistics.fxml"/>
+            </Tab>
+        </TabPane>
+    </center>
+</BorderPane>

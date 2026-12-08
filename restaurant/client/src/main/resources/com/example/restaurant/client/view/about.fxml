@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!-- «Об авторе» — отдельное окно, открывается из главного меню (Справка → Об авторе) -->
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.example.restaurant.client.controller.AboutController"
+      styleClass="about" spacing="12" prefWidth="560">
+    <padding><Insets top="24" right="28" bottom="24" left="28"/></padding>
+    <Label text="Об авторе" styleClass="brand-title"/>
+    <Label text="Курсовая работа по дисциплине «Современные технологии программирования»"
+           styleClass="hint" wrapText="true"/>
+    <Separator/>
+    <GridPane hgap="14" vgap="8">
+        <columnConstraints>
+            <ColumnConstraints minWidth="170"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+        </columnConstraints>
+        <Label text="ФИО" styleClass="caption" GridPane.rowIndex="0"/>
+        <Label fx:id="nameLabel" wrapText="true" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+        <Label text="Группа" styleClass="caption" GridPane.rowIndex="1"/>
+        <Label fx:id="groupLabel" wrapText="true" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+        <Label text="Учебное заведение" styleClass="caption" GridPane.rowIndex="2"/>
+        <Label fx:id="universityLabel" wrapText="true" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+        <Label text="Тема" styleClass="caption" GridPane.rowIndex="3"/>
+        <Label fx:id="topicLabel" wrapText="true" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+        <Label text="Контакты" styleClass="caption" GridPane.rowIndex="4"/>
+        <Label fx:id="contactsLabel" wrapText="true" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+        <Label text="Сроки работы над проектом" styleClass="caption" wrapText="true" GridPane.rowIndex="5"/>
+        <Label fx:id="datesLabel" wrapText="true" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+    </GridPane>
+    <Label text="Опыт работы с технологиями проекта" styleClass="section-title"/>
+    <Label fx:id="experienceLabel" wrapText="true"/>
+    <HBox alignment="CENTER_RIGHT">
+        <Button text="Закрыть" defaultButton="true" cancelButton="true" onAction="#onClose"/>
+    </HBox>
+</VBox>

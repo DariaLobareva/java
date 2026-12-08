@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!-- Администратор: все бронирования сети, поиск по нескольким условиям, сортировка, обработка заявок -->
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.example.restaurant.client.controller.AdminBookingsController" styleClass="screen">
+    <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+    <top>
+        <VBox spacing="8" styleClass="toolbar">
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="Ресторан:"/>
+                <ComboBox fx:id="restaurantBox" prefWidth="170"/>
+                <Label text="Статус:"/>
+                <ComboBox fx:id="statusBox" prefWidth="150"/>
+                <Label text="Дата:"/>
+                <DatePicker fx:id="datePicker" prefWidth="130"/>
+                <Label text="Гость:"/>
+                <TextField fx:id="guestField" promptText="ФИО или логин" prefWidth="150" onAction="#onSearch"/>
+            </HBox>
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="Сортировка:"/>
+                <ComboBox fx:id="sortBox" prefWidth="170"/>
+                <ComboBox fx:id="dirBox" prefWidth="150"/>
+                <Button text="Найти" styleClass="primary" onAction="#onSearch"/>
+                <Button text="Сбросить" onAction="#onReset"/>
+            </HBox>
+        </VBox>
+    </top>
+    <center>
+        <TableView fx:id="table">
+            <BorderPane.margin><Insets top="10" bottom="10"/></BorderPane.margin>
+            <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+        </TableView>
+    </center>
+    <bottom>
+        <HBox spacing="8" alignment="CENTER_LEFT">
+            <Button text="Подтвердить" styleClass="primary" onAction="#onConfirm"/>
+            <Button text="Отклонить" styleClass="danger" onAction="#onReject"/>
+            <Button text="Визит состоялся" onAction="#onComplete"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="countLabel" styleClass="hint"/>
+        </HBox>
+    </bottom>
+</BorderPane>

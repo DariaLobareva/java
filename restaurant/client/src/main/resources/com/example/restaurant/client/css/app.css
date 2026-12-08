@@ -1,0 +1,140 @@
+/* Оформление клиента «Вкус Италии»: цвета итальянского флага на светлом фоне */
+.root {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 13px;
+    -italy-green: #1f7a4d;
+    -italy-green-dark: #15603b;
+    -italy-red: #c0392b;
+    -cream: #fbf8f2;
+    -fx-background-color: -cream;
+    -fx-selection-bar: -italy-green;
+    -fx-selection-bar-non-focused: #8fbfa6;
+    -fx-accent: -italy-green;
+    -fx-focus-color: -italy-green;
+}
+
+/* ----- экраны входа и регистрации ----- */
+.auth-screen {
+    -fx-background-color: linear-gradient(to bottom, #ffffff 0%, -cream 100%);
+}
+.brand-title {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -italy-green-dark;
+}
+.brand-subtitle, .hint {
+    -fx-text-fill: #6b6b6b;
+}
+.section-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #333333;
+}
+.value {
+    -fx-font-weight: bold;
+}
+.caption {
+    -fx-text-fill: #6b6b6b;
+}
+
+/* ----- шапка главного окна ----- */
+.app-header {
+    /* зелёный фон и полоса цветов итальянского флага снизу */
+    -fx-background-color: linear-gradient(to right, -italy-green 0%, -italy-green 33.3%, #ffffff 33.3%,
+            #ffffff 66.6%, -italy-red 66.6%, -italy-red 100%), -italy-green-dark;
+    -fx-background-insets: 0, 0 0 4 0;
+}
+.header-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+.header-user {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+.header-button {
+    -fx-background-color: rgba(255, 255, 255, 0.9);
+    -fx-text-fill: -italy-red;
+}
+
+/* ----- кнопки ----- */
+.button {
+    -fx-background-radius: 4;
+    -fx-cursor: hand;
+}
+.button.primary {
+    -fx-background-color: -italy-green;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+.button.primary:hover {
+    -fx-background-color: -italy-green-dark;
+}
+.button.danger {
+    -fx-background-color: -italy-red;
+    -fx-text-fill: white;
+}
+.button.danger:hover {
+    -fx-background-color: #a5281c;
+}
+
+/* ----- таблицы ----- */
+.toolbar {
+    -fx-background-color: white;
+    -fx-padding: 10;
+    -fx-background-radius: 6;
+    -fx-border-color: #e6e1d8;
+    -fx-border-radius: 6;
+}
+.table-view {
+    -fx-background-radius: 6;
+    -fx-border-color: #e6e1d8;
+}
+.table-view .column-header .label {
+    -fx-font-weight: bold;
+}
+.placeholder {
+    -fx-text-fill: #888888;
+    -fx-font-size: 14px;
+}
+
+/* ----- вкладки ----- */
+.tab-pane .tab:selected {
+    -fx-background-color: white;
+    -fx-border-color: -italy-green transparent transparent transparent;
+    -fx-border-width: 3 0 0 0;
+}
+.tab .tab-label {
+    -fx-font-size: 13px;
+}
+
+/* ----- статистика ----- */
+.stat-card {
+    -fx-background-color: white;
+    -fx-padding: 14;
+    -fx-background-radius: 8;
+    -fx-border-color: #e6e1d8;
+    -fx-border-radius: 8;
+    -fx-spacing: 4;
+}
+.stat-caption {
+    -fx-text-fill: #6b6b6b;
+}
+.stat-value {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -italy-green-dark;
+}
+.chart {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+}
+.default-color0.chart-bar {
+    -fx-bar-fill: -italy-green;
+}
+
+/* ----- «Об авторе» ----- */
+.about {
+    -fx-background-color: white;
+}

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!-- Просмотр и изменение личных данных -->
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.example.restaurant.client.controller.ProfileController" styleClass="screen" spacing="12">
+    <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+    <Label text="Личные данные" styleClass="section-title"/>
+    <GridPane hgap="12" vgap="10" maxWidth="560">
+        <columnConstraints>
+            <ColumnConstraints minWidth="150"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+        </columnConstraints>
+        <Label text="Логин" GridPane.rowIndex="0"/>
+        <Label fx:id="loginLabel" styleClass="value" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+        <Label text="Роль" GridPane.rowIndex="1"/>
+        <Label fx:id="roleLabel" styleClass="value" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+        <Label text="Дата регистрации" GridPane.rowIndex="2"/>
+        <Label fx:id="createdLabel" styleClass="value" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+        <Label text="ФИО *" GridPane.rowIndex="3"/>
+        <TextField fx:id="fullNameField" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+        <Label text="Телефон" GridPane.rowIndex="4"/>
+        <TextField fx:id="phoneField" promptText="+7 (999) 123-45-67" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+        <Label text="Email" GridPane.rowIndex="5"/>
+        <TextField fx:id="emailField" promptText="name@mail.ru" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+    </GridPane>
+    <HBox spacing="8">
+        <Button text="Сохранить" styleClass="primary" onAction="#onSave"/>
+        <Button text="Отменить изменения" onAction="#onReset"/>
+    </HBox>
+</VBox>
