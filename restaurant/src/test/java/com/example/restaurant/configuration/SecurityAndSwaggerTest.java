@@ -10,11 +10,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.*;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
-import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
-import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -42,13 +39,12 @@ class SecurityAndSwaggerTest {
                 .andExpect(jsonPath("$.info.title").value(containsString("Вкус Италии")))
                 .andExpect(jsonPath("$.info.version").isNotEmpty())
                 .andExpect(jsonPath("$.components.securitySchemes.basicAuth.scheme").value("basic"))
-                .andExpect(jsonPath("$.paths", aMapWithSize(12)))
+                .andExpect(jsonPath("$.paths", aMapWithSize(26)))
                 .andExpect(jsonPath("$.paths['/api/restaurants/{id}/available-tables'].get.summary")
                         .value("Свободные столики"))
                 .andExpect(jsonPath("$.paths['/api/bookings'].post.security[0].basicAuth").exists())
                 .andExpect(jsonPath("$.paths['/api/admin/statistics'].get.tags[0]").value("Администрирование"))
-                // HTML-контроллеры сайта в документацию не попадают
-                .andExpect(jsonPath("$.paths['/restaurants']").doesNotExist());
+                .andExpect(jsonPath("$.paths['/api/auth/register'].post.summary").value("Регистрация"));
     }
 
     @Test
@@ -86,14 +82,11 @@ class SecurityAndSwaggerTest {
     }
 
     @Test
-    void apiHasNoCsrfButSiteHas() throws Exception {
-        // API: POST без CSRF-токена доходит до контроллера (бронь не найдена → JSON 404)
+    void postWithoutCsrfTokenReachesController() throws Exception {
+        // POST без CSRF-токена доходит до контроллера (бронь не найдена → JSON 404)
         mvc.perform(post("/api/bookings/99999/cancel").with(httpBasic("guest", GUEST_PASSWORD)))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
-        // сайт: POST без CSRF-токена отклоняется
-        mvc.perform(post("/profile").with(user("guest")).param("fullName", "X"))
-                .andExpect(status().isForbidden());
     }
 
     @Test
@@ -113,28 +106,39 @@ class SecurityAndSwaggerTest {
     }
 
     @Test
-    void formLoginAndLogout(CapturedOutput output) throws Exception {
-        mvc.perform(formLogin("/login").user("admin").password(ADMIN_PASSWORD))
-                .andExpect(authenticated().withUsername("admin").withRoles("ADMIN"))
-                .andExpect(redirectedUrl("/"));
+    void loginRegistrationAndAccessRules(CapturedOutput output) throws Exception {
+        // вход в клиенте JavaFX = проверка логина и пароля через /api/auth/me
+        mvc.perform(get("/api/auth/me").with(httpBasic("admin", ADMIN_PASSWORD)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("ADMIN"))
+                .andExpect(jsonPath("$.password").doesNotExist());
         org.assertj.core.api.Assertions.assertThat(output.getOut())
-                .contains("Успешный вход пользователя 'admin' через форму")
+                .contains("Вход в клиентское приложение: пользователь 'admin'")
                 .doesNotContain(ADMIN_PASSWORD);
 
-        mvc.perform(formLogin("/login").user("admin").password("nope"))
-                .andExpect(unauthenticated())
-                .andExpect(redirectedUrl("/login?error"));
+        // без входа функции системы недоступны, даже справочник ресторанов
+        mvc.perform(get("/api/restaurants")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/auth/me")).andExpect(status().isUnauthorized());
+        // а регистрация, картинки и документация — доступны
+        mvc.perform(get("/images/restaurant1.jpg")).andExpect(status().isOk());
+
+        mvc.perform(post("/api/auth/register").contentType("application/json").content("""
+                        {"login":"newbie","password":"secret1","confirmPassword":"secret1",
+                         "fullName":"Новый Пользователь","phone":"","email":""}"""))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.role").value("GUEST"));
+        mvc.perform(get("/api/restaurants").with(httpBasic("newbie", "secret1")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
+        mvc.perform(get("/api/admin/users").with(httpBasic("newbie", "secret1")))
+                .andExpect(status().isForbidden());
     }
 
     @Test
-    void sitePagesAccess() throws Exception {
-        mvc.perform(get("/")).andExpect(status().isOk());
-        mvc.perform(get("/restaurants")).andExpect(status().isOk());
-        mvc.perform(get("/about")).andExpect(status().isOk());
-        mvc.perform(get("/css/style.css")).andExpect(status().isOk());
-        mvc.perform(get("/bookings/my")).andExpect(redirectedUrl("/login"));
-        mvc.perform(get("/statistics").with(user("guest").roles("GUEST"))).andExpect(status().isForbidden());
-        mvc.perform(get("/no-such-page").with(user("guest"))).andExpect(status().isNotFound())
-                .andExpect(view().name("error"));
+    void webPagesAreGone() throws Exception {
+        // интерфейс — только клиент JavaFX, HTML-страниц на сервере нет
+        mvc.perform(get("/restaurants").with(httpBasic("guest", GUEST_PASSWORD)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
     }
 }

@@ -1,18 +1,22 @@
 package com.example.restaurant.controller.api;
 
 import com.example.restaurant.dto.api.ApiError;
+import com.example.restaurant.configuration.OpenApiConfig;
 import com.example.restaurant.dto.api.RestaurantResponse;
+import com.example.restaurant.dto.api.ReviewResponse;
 import com.example.restaurant.dto.api.TableResponse;
 import com.example.restaurant.dto.api.ZoneResponse;
 import com.example.restaurant.model.Restaurant;
 import com.example.restaurant.model.Zone;
 import com.example.restaurant.service.RestaurantService;
+import com.example.restaurant.service.ReviewService;
 import com.example.restaurant.service.TableService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,11 +35,13 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/restaurants")
-@Tag(name = "Рестораны", description = "Справочная информация о ресторанах сети. Доступно всем без входа.")
+@SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME)
+@Tag(name = "Рестораны", description = "Справочная информация о ресторанах сети, столики и отзывы. Нужен вход.")
 public class RestaurantApiController {
 
     private final RestaurantService restaurantService;
     private final TableService tableService;
+    private final ReviewService reviewService;
 
     @GetMapping
     @Operation(summary = "Список ресторанов",
@@ -73,6 +79,28 @@ public class RestaurantApiController {
                                     @PathVariable Long id) {
         restaurantService.findById(id);
         return tableService.findZones(id).stream().map(ZoneResponse::from).toList();
+    }
+
+    @GetMapping("/{id}/tables")
+    @Operation(summary = "Все столики ресторана", description = "Включая недоступные для бронирования.")
+    @ApiResponse(responseCode = "200", description = "Список столиков")
+    @ApiResponse(responseCode = "404", description = "Ресторан не найден",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
+    public List<TableResponse> tables(@Parameter(description = "Идентификатор ресторана", example = "1")
+                                      @PathVariable Long id) {
+        restaurantService.findById(id);
+        return tableService.findByRestaurant(id).stream().map(TableResponse::from).toList();
+    }
+
+    @GetMapping("/{id}/reviews")
+    @Operation(summary = "Отзывы о ресторане", description = "Новые сверху.")
+    @ApiResponse(responseCode = "200", description = "Список отзывов")
+    @ApiResponse(responseCode = "404", description = "Ресторан не найден",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
+    public List<ReviewResponse> reviews(@Parameter(description = "Идентификатор ресторана", example = "1")
+                                        @PathVariable Long id) {
+        restaurantService.findById(id);
+        return reviewService.findByRestaurant(id).stream().map(ReviewResponse::from).toList();
     }
 
     @GetMapping("/{id}/available-tables")

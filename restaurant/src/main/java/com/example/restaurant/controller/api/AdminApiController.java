@@ -45,7 +45,7 @@ public class AdminApiController {
     private final StatisticsService statisticsService;
 
     @GetMapping("/bookings")
-    @Operation(summary = "Все бронирования", description = "Фильтры и сортировка — как в админ-панели сайта.")
+    @Operation(summary = "Все бронирования", description = "Фильтры по ресторану, статусу, дате и гостю; сортировка по дате, числу гостей, дате создания, гостю или ресторану.")
     @ApiResponse(responseCode = "200", description = "Список броней")
     public List<BookingResponse> bookings(
             @Parameter(description = "Ресторан") @RequestParam(required = false) Long restaurantId,
@@ -99,7 +99,7 @@ public class AdminApiController {
     }
 
     @GetMapping("/statistics")
-    @Operation(summary = "Статистика", description = "Те же показатели, что на странице /statistics.")
+    @Operation(summary = "Статистика", description = "Количество пользователей и броней, среднее время ожидания подтверждения, данные для диаграмм.")
     @ApiResponse(responseCode = "200", description = "Статистика")
     public StatisticsResponse statistics() {
         return new StatisticsResponse(

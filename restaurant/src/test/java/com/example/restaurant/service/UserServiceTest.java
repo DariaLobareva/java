@@ -89,6 +89,20 @@ class UserServiceTest {
     }
 
     @Test
+    void searchFiltersByRoleAndSortsByName() {
+        User b = TestData.user(3L, "boris", com.example.restaurant.model.Role.GUEST);
+        b.setFullName("борисов");
+        User a = TestData.user(4L, "anna", com.example.restaurant.model.Role.GUEST);
+        a.setFullName("Антонова");
+        when(userRepository.findAll()).thenReturn(List.of(b, TestData.admin(), a));
+
+        assertThat(userService.search(null, null)).extracting(User::getLogin)
+                .containsExactly("anna", "boris", "admin");
+        assertThat(userService.search("", com.example.restaurant.model.Role.ADMIN)).extracting(User::getLogin)
+                .containsExactly("admin");
+    }
+
+    @Test
     void changeRole() {
         User guest = TestData.guest();
         when(userRepository.findById(2L)).thenReturn(Optional.of(guest));

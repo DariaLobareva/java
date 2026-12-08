@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -16,16 +17,17 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Ошибки REST API (пакет controller.api) в формате JSON.
- * Стоит раньше GlobalExceptionHandler, который обслуживает HTML-страницы сайта.
+ * Обработка всех ошибок сервера: ответ всегда в JSON (ApiError) с понятным сообщением,
+ * которое клиент JavaFX показывает пользователю во всплывающем окне.
  */
 @Slf4j
-@RestControllerAdvice(basePackages = "com.example.restaurant.controller.api")
+@RestControllerAdvice
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class ApiExceptionHandler {
 
@@ -39,6 +41,28 @@ public class ApiExceptionHandler {
     public ResponseEntity<ApiError> badRequest(RuntimeException ex, HttpServletRequest request) {
         log.warn("API 400 на {}: {}", request.getRequestURI(), ex.getMessage());
         return build(HttpStatus.BAD_REQUEST, "Некорректные данные", ex.getMessage(), request);
+    }
+
+    /** Конфликт с данными в БД: дубликат или удаление объекта, на который есть ссылки */
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ApiError> conflict(ConflictException ex, HttpServletRequest request) {
+        log.warn("API 409 на {}: {}", request.getRequestURI(), ex.getMessage());
+        return build(HttpStatus.CONFLICT, "Конфликт данных", ex.getMessage(), request);
+    }
+
+    /** Нарушение ограничения БД, которое не поймали проверки в сервисах */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiError> integrity(DataIntegrityViolationException ex, HttpServletRequest request) {
+        log.warn("API 409 на {}: нарушено ограничение БД", request.getRequestURI());
+        return build(HttpStatus.CONFLICT, "Конфликт данных",
+                "Операция нарушает целостность данных: объект связан с другими записями", request);
+    }
+
+    /** Несуществующий адрес — 404 */
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiError> noResource(NoResourceFoundException ex, HttpServletRequest request) {
+        log.warn("API 404: несуществующий адрес {}", request.getRequestURI());
+        return build(HttpStatus.NOT_FOUND, "Не найдено", "Такого адреса не существует", request);
     }
 
     /** Ошибки валидации тела запроса (@Valid) */

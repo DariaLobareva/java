@@ -14,10 +14,8 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -27,16 +25,15 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /**
  * Сквозной сценарий на настоящем PostgreSQL (Testcontainers) со схемой из миграций Flyway:
- * регистрация → вход → бронь → подтверждение админом → завершение визита → отзыв.
+ * регистрация → вход → бронь (всё через REST API, как в клиенте JavaFX) → подтверждение админом → завершение визита → отзыв.
  * Если Docker недоступен, тест пропускается.
  */
 @SpringBootTest
@@ -88,17 +85,20 @@ class BookingFlowIntegrationTest {
                 .filter(r -> r.getName().equals("Мама в Риме")).findFirst().orElseThrow();
         String date = LocalDate.now().plusDays(10).toString();
 
-        // 1. Регистрация
-        mvc.perform(post("/register").with(csrf())
-                        .param("login", "ivan").param("password", "secret1").param("confirmPassword", "secret1")
-                        .param("fullName", "Иван Иванов").param("phone", "+7 999 000-11-22").param("email", "ivan@mail.ru"))
-                .andExpect(redirectedUrl("/login"));
+        // 1. Регистрация (без входа)
+        mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"login":"ivan","password":"secret1","confirmPassword":"secret1",
+                         "fullName":"Иван Иванов","phone":"+7 999 000-11-22","email":"ivan@mail.ru"}"""))
+                .andExpect(status().isCreated());
 
-        // 2. Вход через форму
-        MockHttpSession ivan = login("ivan", "secret1");
+        // 2. Вход (так его выполняет клиент JavaFX)
+        mvc.perform(get("/api/auth/me").with(httpBasic("ivan", "secret1")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("GUEST"));
 
         // 3. Поиск свободных столиков и бронь
         String tables = mvc.perform(get("/api/restaurants/{id}/available-tables", rome.getId())
+                        .with(httpBasic("ivan", "secret1"))
                         .param("date", date).param("start", "19:00").param("end", "21:00").param("guests", "4"))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
@@ -106,10 +106,11 @@ class BookingFlowIntegrationTest {
                 rome.getId(), 4).getFirst().getId();
         assertThat(tables).contains("\"id\":" + tableId);
 
-        mvc.perform(post("/bookings").session(ivan).with(csrf()).param("restaurantId", rome.getId().toString())
-                        .param("tableId", tableId.toString()).param("bookingDate", date)
-                        .param("startTime", "19:00").param("endTime", "21:00").param("guestsCount", "4"))
-                .andExpect(redirectedUrl("/bookings/my"));
+        mvc.perform(post("/api/bookings").with(httpBasic("ivan", "secret1")).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"tableId":%d,"bookingDate":"%s","startTime":"19:00","endTime":"21:00","guestsCount":4}"""
+                                .formatted(tableId, date)))
+                .andExpect(status().isCreated());
 
         Booking booking = bookingRepository.findByStatus(BookingStatus.NEW).getFirst();
         assertThat(booking.getGuestsCount()).isEqualTo(4);
@@ -129,38 +130,34 @@ class BookingFlowIntegrationTest {
                 .andExpect(status().isCreated());
 
         // 4. Администратор подтверждает и завершает визит
-        MockHttpSession admin = login("admin", ADMIN_PASSWORD);
-        mvc.perform(post("/admin/bookings/{id}/confirm", booking.getId()).session(admin).with(csrf()))
-                .andExpect(flash().attribute("success", "Бронирование подтверждено"));
-        assertThat(bookingRepository.findById(booking.getId()).orElseThrow().getStatus())
-                .isEqualTo(BookingStatus.CONFIRMED);
+        mvc.perform(post("/api/admin/bookings/{id}/confirm", booking.getId()).with(httpBasic("admin", ADMIN_PASSWORD)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CONFIRMED"));
 
         // отзыв до завершения визита — нельзя
-        mvc.perform(post("/reviews").session(ivan).with(csrf())
-                        .param("bookingId", booking.getId().toString()).param("rating", "5"))
-                .andExpect(model().attribute("error", "Отзыв можно оставить только после визита"));
+        String review = """
+                {"bookingId":%d,"rating":5,"text":"Лучшая карбонара в городе"}""".formatted(booking.getId());
+        mvc.perform(post("/api/reviews").with(httpBasic("ivan", "secret1"))
+                        .contentType(MediaType.APPLICATION_JSON).content(review))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Отзыв можно оставить только после визита"));
 
-        mvc.perform(post("/admin/bookings/{id}/complete", booking.getId()).session(admin).with(csrf()))
-                .andExpect(flash().attribute("success", "Визит отмечен как завершённый"));
+        mvc.perform(post("/api/admin/bookings/{id}/complete", booking.getId()).with(httpBasic("admin", ADMIN_PASSWORD)))
+                .andExpect(jsonPath("$.status").value("COMPLETED"));
 
         // 5. Отзыв гостя
-        mvc.perform(post("/reviews").session(ivan).with(csrf())
-                        .param("bookingId", booking.getId().toString()).param("rating", "5")
-                        .param("text", "Лучшая карбонара в городе"))
-                .andExpect(redirectedUrl("/restaurants/" + rome.getId()));
+        mvc.perform(post("/api/reviews").with(httpBasic("ivan", "secret1"))
+                        .contentType(MediaType.APPLICATION_JSON).content(review))
+                .andExpect(status().isCreated());
         assertThat(reviewRepository.existsByBookingId(booking.getId())).isTrue();
 
-        mvc.perform(get("/restaurants/{id}", rome.getId()))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Лучшая карбонара в городе")));
-        mvc.perform(get("/api/restaurants/{id}", rome.getId()))
+        mvc.perform(get("/api/restaurants/{id}/reviews", rome.getId()).with(httpBasic("ivan", "secret1")))
+                .andExpect(jsonPath("$[0].text").value("Лучшая карбонара в городе"));
+        mvc.perform(get("/api/restaurants/{id}", rome.getId()).with(httpBasic("ivan", "secret1")))
                 .andExpect(jsonPath("$.rating").value(5.0));
-    }
 
-    private MockHttpSession login(String login, String password) throws Exception {
-        MvcResult result = mvc.perform(formLogin("/login").user(login).password(password))
-                .andExpect(redirectedUrl("/"))
-                .andReturn();
-        return (MockHttpSession) result.getRequest().getSession(false);
+        // 6. Ресторан со столиками удалить нельзя — ограничение внешнего ключа в PostgreSQL
+        mvc.perform(delete("/api/admin/restaurants/{id}", rome.getId()).with(httpBasic("admin", ADMIN_PASSWORD)))
+                .andExpect(status().isConflict());
     }
 }

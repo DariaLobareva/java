@@ -4,6 +4,7 @@ import com.example.restaurant.exception.BookingException;
 import com.example.restaurant.exception.NotFoundException;
 import com.example.restaurant.model.Zone;
 import com.example.restaurant.service.RestaurantService;
+import com.example.restaurant.service.ReviewService;
 import com.example.restaurant.service.TableService;
 import com.example.restaurant.support.MvcTestConfig;
 import com.example.restaurant.support.TestData;
@@ -11,6 +12,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithAnonymousUser;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -27,6 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(RestaurantApiController.class)
 @Import(MvcTestConfig.class)
+@WithMockUser(username = "guest", roles = "GUEST")
 class RestaurantApiControllerTest {
 
     @Autowired
@@ -35,9 +39,42 @@ class RestaurantApiControllerTest {
     private RestaurantService restaurantService;
     @MockitoBean
     private TableService tableService;
+    @MockitoBean
+    private ReviewService reviewService;
 
     @Test
-    void listIsPublicJsonWithRatings() throws Exception {
+    @WithAnonymousUser
+    void anonymousIs401() throws Exception {
+        mvc.perform(get("/api/restaurants"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401));
+    }
+
+    @Test
+    void allTablesIncludingInactive() throws Exception {
+        var inactive = TestData.table(11L, TestData.restaurant(), 2, 6, Zone.VERANDA);
+        inactive.setActive(false);
+        when(tableService.findByRestaurant(1L)).thenReturn(List.of(TestData.table(), inactive));
+        mvc.perform(get("/api/restaurants/1/tables"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[1].number").value(2))
+                .andExpect(jsonPath("$[1].active").value(false))
+                .andExpect(jsonPath("$[1].zoneTitle").value("Веранда"));
+    }
+
+    @Test
+    void reviews() throws Exception {
+        var booking = TestData.booking(com.example.restaurant.model.BookingStatus.COMPLETED);
+        when(reviewService.findByRestaurant(1L)).thenReturn(List.of(TestData.review(5L, booking, 4)));
+        mvc.perform(get("/api/restaurants/1/reviews"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].rating").value(4))
+                .andExpect(jsonPath("$[0].guestName").value("Иванов guest"))
+                .andExpect(jsonPath("$[0].bookingId").value(100));
+    }
+
+    @Test
+    void listJsonWithRatings() throws Exception {
         when(restaurantService.search("рим", "rating", "desc")).thenReturn(new RestaurantService.SearchResult(
                 List.of(TestData.restaurant()), Map.of(1L, 4.5), "rating"));
 

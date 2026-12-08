@@ -8,7 +8,6 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.authentication.event.AuthenticationFailureBadCredentialsEvent;
 import org.springframework.security.authentication.event.AuthenticationSuccessEvent;
-import org.springframework.security.authentication.event.InteractiveAuthenticationSuccessEvent;
 import org.springframework.security.core.authority.AuthorityUtils;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -19,13 +18,12 @@ class AuthenticationEventLoggerTest {
     private final AuthenticationEventLogger logger = new AuthenticationEventLogger();
 
     @Test
-    void logsSuccessfulFormLogin(CapturedOutput output) {
+    void successfulAuthenticationNeverLogsPassword(CapturedOutput output) {
         var auth = UsernamePasswordAuthenticationToken.authenticated("admin", "secret-pass",
                 AuthorityUtils.createAuthorityList("ROLE_ADMIN"));
-        logger.onInteractiveSuccess(new InteractiveAuthenticationSuccessEvent(auth, getClass()));
         logger.onSuccess(new AuthenticationSuccessEvent(auth));
 
-        assertThat(output).contains("Успешный вход пользователя 'admin'").doesNotContain("secret-pass");
+        assertThat(output).doesNotContain("secret-pass");
     }
 
     @Test

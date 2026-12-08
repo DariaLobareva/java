@@ -12,6 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
 import java.util.List;
 
 @Slf4j
@@ -58,6 +59,14 @@ public class UserService {
             return userRepository.findAll();
         }
         return userRepository.findByFullNameContainingIgnoreCase(search);
+    }
+
+    /** Поиск по части ФИО и фильтр по роли; результат отсортирован по ФИО */
+    public List<User> search(String search, Role role) {
+        return findAll(search).stream()
+                .filter(u -> role == null || u.getRole() == role)
+                .sorted(Comparator.comparing(User::getFullName, String.CASE_INSENSITIVE_ORDER))
+                .toList();
     }
 
     @Transactional

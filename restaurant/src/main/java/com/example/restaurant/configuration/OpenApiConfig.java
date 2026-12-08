@@ -24,6 +24,8 @@ public class OpenApiConfig {
                                 Информационно-справочная система сети ресторанов «Вкус Италии».
                                 Справочник ресторанов, поиск свободных столиков, бронирование,
                                 обработка броней администратором и статистика.
+                                Это серверный слой трёхзвенной архитектуры: его использует
+                                клиентское приложение JavaFX (папка client).
 
                                 Авторизация — HTTP Basic (кнопка **Authorize**). Тестовые учётные записи:
                                 `guest` (гость) и `admin` (администратор)."""))
@@ -31,6 +33,6 @@ public class OpenApiConfig {
                         .addSecuritySchemes(SECURITY_SCHEME, new SecurityScheme()
                                 .type(SecurityScheme.Type.HTTP)
                                 .scheme("basic")
-                                .description("Логин и пароль пользователя сайта")));
+                                .description("Логин и пароль пользователя системы")));
     }
 }

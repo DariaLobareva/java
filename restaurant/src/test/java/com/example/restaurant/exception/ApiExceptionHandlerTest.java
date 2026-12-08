@@ -65,6 +65,19 @@ class ApiExceptionHandlerTest {
     }
 
     @Test
+    void conflictsAndUnknownAddress() {
+        assertThat(handler.conflict(new ConflictException("есть столики"), request).getStatusCode().value())
+                .isEqualTo(409);
+        ResponseEntity<ApiError> integrity = handler.integrity(
+                new org.springframework.dao.DataIntegrityViolationException("fk_constraint"), request);
+        assertThat(integrity.getStatusCode().value()).isEqualTo(409);
+        assertThat(integrity.getBody().message()).doesNotContain("fk_constraint");
+        ResponseEntity<ApiError> noPage = handler.noResource(new org.springframework.web.servlet.resource
+                .NoResourceFoundException(org.springframework.http.HttpMethod.GET, "/x", "x"), request);
+        assertThat(noPage.getStatusCode().value()).isEqualTo(404);
+    }
+
+    @Test
     void otherStatuses() {
         assertThat(handler.methodNotAllowed(new HttpRequestMethodNotSupportedException("DELETE"), request)
                 .getStatusCode().value()).isEqualTo(405);
