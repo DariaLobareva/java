@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Вход')}"></head>
+<body>
+<header th:replace="~{fragments :: header(true)}"></header>
+
+<main class="page-main page-main--center">
+  <div class="auth-card">
+    <p class="section__label">Добро пожаловать</p>
+    <h1 class="auth-card__title">Вход</h1>
+    <div class="flag flag--center"><span></span><span></span><span></span></div>
+
+    <!-- Сообщения -->
+    <div class="alert alert--error" th:if="${param.error}">Неверный логин или пароль</div>
+    <div class="alert alert--success" th:if="${param.logout}">Вы вышли из системы</div>
+    <div class="alert alert--success" th:if="${success}" th:text="${success}">Регистрация прошла успешно</div>
+
+    <!-- Spring Security сам проверяет логин и пароль, отправленные на /login -->
+    <form th:action="@{/login}" method="post" class="form">
+      <div class="field">
+        <label for="username" class="field__label">Логин</label>
+        <input type="text" id="username" name="username" class="input" required autofocus>
+      </div>
+      <div class="field">
+        <label for="password" class="field__label">Пароль</label>
+        <input type="password" id="password" name="password" class="input" required>
+      </div>
+      <button type="submit" class="btn btn--wide">Войти</button>
+    </form>
+
+    <p class="auth-card__bottom">
+      Нет аккаунта? <a th:href="@{/register}" class="link">Зарегистрироваться</a>
+    </p>
+  </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

@@ -33,7 +33,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Сквозной сценарий на настоящем PostgreSQL (Testcontainers) со схемой из миграций Flyway:
- * регистрация → вход → бронь (всё через REST API, как в клиенте JavaFX) → подтверждение админом → завершение визита → отзыв.
+ * регистрация → вход → бронь (всё через REST API) → подтверждение админом → завершение визита → отзыв.
  * Если Docker недоступен, тест пропускается.
  */
 @SpringBootTest
@@ -91,7 +91,7 @@ class BookingFlowIntegrationTest {
                          "fullName":"Иван Иванов","phone":"+7 999 000-11-22","email":"ivan@mail.ru"}"""))
                 .andExpect(status().isCreated());
 
-        // 2. Вход (так его выполняет клиент JavaFX)
+        // 2. Вход (проверка логина и пароля через REST API)
         mvc.perform(get("/api/auth/me").with(httpBasic("ivan", "secret1")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.role").value("GUEST"));

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Отзыв')}"></head>
+<body>
+<header th:replace="~{fragments :: header(true)}"></header>
+
+<main class="page-main page-main--center">
+    <div class="auth-card auth-card--wide">
+        <p class="section__label">Ваше мнение важно</p>
+        <h1 class="auth-card__title">Отзыв о визите</h1>
+        <p class="muted">
+            <span th:text="${booking.table.restaurant.name}">Мама в Риме</span>,
+            <span th:text="${#temporals.format(booking.bookingDate, 'dd.MM.yyyy')}">30.11.2026</span>
+        </p>
+
+        <div class="alert alert--error" th:if="${error}" th:text="${error}">Ошибка</div>
+
+        <form th:action="@{/reviews}" th:object="${form}" method="post" class="form">
+            <input type="hidden" th:field="*{bookingId}">
+
+            <div class="field">
+                <span class="field__label">Оценка *</span>
+                <!-- Звёзды: радиокнопки 5…1, CSS подсвечивает выбранную и все левее -->
+                <div class="stars">
+                    <th:block th:each="i : ${#numbers.sequence(5, 1)}">
+                        <input type="radio" th:id="'star' + ${i}" name="rating" th:value="${i}"
+                               th:checked="${form.rating == i}">
+                        <label th:for="'star' + ${i}" th:title="${i}">★</label>
+                    </th:block>
+                </div>
+                <p class="field__error" th:if="${#fields.hasErrors('rating')}" th:errors="*{rating}">Ошибка</p>
+            </div>
+
+            <div class="field">
+                <label for="text" class="field__label">Отзыв</label>
+                <textarea id="text" th:field="*{text}" class="input" rows="5" maxlength="2000"
+                          placeholder="Что понравилось, что можно улучшить?"></textarea>
+                <p class="field__error" th:if="${#fields.hasErrors('text')}" th:errors="*{text}">Ошибка</p>
+            </div>
+
+            <button type="submit" class="btn btn--wide">Отправить отзыв</button>
+        </form>
+
+        <p class="auth-card__bottom"><a th:href="@{/bookings/my}" class="link">← Назад к бронированиям</a></p>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

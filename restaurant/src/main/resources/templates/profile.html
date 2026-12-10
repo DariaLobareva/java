@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Профиль')}"></head>
+<body>
+<header th:replace="~{fragments :: header(true)}"></header>
+
+<main class="page-main">
+  <div class="container container--narrow">
+    <div class="page-head">
+      <p class="section__label">Личный кабинет</p>
+      <h1 class="page-title">Мой профиль</h1>
+    </div>
+
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="panel">
+      <div class="profile-info">
+        <div><span class="muted">Логин</span><strong th:text="${user.login}">guest</strong></div>
+        <div><span class="muted">Роль</span><strong th:text="${user.role.title}">Пользователь</strong></div>
+        <div><span class="muted">Дата регистрации</span>
+          <strong th:text="${#temporals.format(user.createdAt, 'dd.MM.yyyy')}">01.11.2026</strong></div>
+      </div>
+
+      <form th:action="@{/profile}" method="post" class="form">
+        <div class="field">
+          <label for="fullName" class="field__label">ФИО *</label>
+          <input type="text" id="fullName" name="fullName" class="input" required
+                 th:value="${user.fullName}">
+        </div>
+        <div class="form__grid">
+          <div class="field">
+            <label for="phone" class="field__label">Телефон</label>
+            <input type="tel" id="phone" name="phone" class="input" th:value="${user.phone}">
+          </div>
+          <div class="field">
+            <label for="email" class="field__label">Email</label>
+            <input type="email" id="email" name="email" class="input" th:value="${user.email}">
+          </div>
+        </div>
+        <button type="submit" class="btn">Сохранить</button>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

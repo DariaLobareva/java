@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Ошибка')}"></head>
+<body>
+<header th:replace="~{fragments :: header(true)}"></header>
+
+<main class="page-main page-main--center">
+    <!-- title задаёт GlobalExceptionHandler; если его нет, ошибку показал Spring (403 и др.) — текст по коду -->
+    <div class="error-page" th:with="own=${title != null},
+            dTitle=${status == 403 ? 'Доступ запрещён' : (status == 404 ? 'Страница не найдена' :
+                    (status == 400 ? 'Некорректный запрос' : (status == 401 ? 'Требуется вход' : 'Произошла ошибка')))},
+            dMessage=${status == 403 ? 'У вашей учётной записи нет прав на этот раздел.' :
+                    (status == 404 ? 'Такой страницы не существует.' :
+                    (status == 400 ? 'Запрос содержит недопустимые данные.' :
+                    (status == 401 ? 'Эта страница доступна только после входа.' : 'Не удалось выполнить запрос.')))},
+            dHint=${status == 403 ? 'Этот раздел доступен только администратору. Вернитесь на главную.' :
+                    'Проверьте адрес или перейдите на главную.'}">
+        <div class="error-page__code" th:text="${status}">404</div>
+        <div class="flag flag--center"><span></span><span></span><span></span></div>
+        <h1 class="error-page__title" th:text="${own} ? ${title} : ${dTitle}">Страница не найдена</h1>
+        <p class="muted" th:text="${own} ? (${message} ?: ${dMessage}) : ${dMessage}">Такой страницы не существует.</p>
+        <p class="error-page__hint" th:text="${own} ? (${hint} ?: ${dHint}) : ${dHint}">Проверьте адрес или перейдите на главную.</p>
+        <div class="form__buttons form__buttons--center">
+            <a href="javascript:history.back()" class="btn btn--outline">Назад</a>
+            <a th:href="@{/}" class="btn">На главную</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

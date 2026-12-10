@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<!--
+    Общие части всех страниц. Подключаются так:
+    <head th:replace="~{fragments :: head('Название страницы')}"></head>
+    <header th:replace="~{fragments :: header(true)}"></header>
+-->
+
+<!-- ===================== <head>: шрифты, стили, заголовок вкладки ===================== -->
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${title} + ' — Вкус Италии'">Вкус Италии</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Marck+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<!-- ===================== ШАПКА =====================
+     solid = true  — светлая шапка (внутренние страницы)
+     solid = false — прозрачная поверх фото (главная) -->
+<header th:fragment="header(solid)" class="header" id="header"
+        th:classappend="${solid} ? 'header--solid'">
+  <div class="container header__inner">
+    <a th:href="@{/}" class="logo">
+      <span class="logo__name">Вкус Италии</span>
+      <span class="logo__sub">сеть ресторанов</span>
+    </a>
+
+    <nav class="nav" id="nav">
+      <a th:href="@{/restaurants}" class="nav__link">Рестораны</a>
+      <a th:href="@{/#about}" class="nav__link">О нас</a>
+      <a th:href="@{/about}" class="nav__link">Об авторе</a>
+
+      <!-- Для гостей без входа -->
+      <div class="nav__auth" sec:authorize="isAnonymous()">
+        <a th:href="@{/login}" class="nav__link">Войти</a>
+        <a th:href="@{/register}" class="btn btn--small">Регистрация</a>
+      </div>
+
+      <!-- Для вошедших пользователей -->
+      <div class="nav__auth" sec:authorize="isAuthenticated()">
+        <a th:href="@{/bookings/my}" class="nav__link">Мои брони</a>
+        <a th:href="@{/admin/bookings}" class="nav__link"
+           sec:authorize="hasRole('ADMIN')">Админ-панель</a>
+        <a th:href="@{/profile}" class="nav__user" title="Профиль">
+          👤 <span sec:authentication="name">логин</span>
+        </a>
+        <form th:action="@{/logout}" method="post" class="nav__logout">
+          <button type="submit" class="btn btn--small btn--outline">Выйти</button>
+        </form>
+      </div>
+    </nav>
+
+    <button class="burger" id="burger" type="button" aria-label="Открыть меню">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- ===================== СООБЩЕНИЯ (успех / ошибка / информация) ===================== -->
+<div th:fragment="flash">
+  <div class="alert alert--success" th:if="${success}" th:text="${success}">Успешно</div>
+  <div class="alert alert--error" th:if="${error}" th:text="${error}">Ошибка</div>
+  <div class="alert alert--info" th:if="${info}" th:text="${info}">Информация</div>
+</div>
+
+<!-- ===================== МЕНЮ АДМИН-ПАНЕЛИ ===================== -->
+<nav th:fragment="adminNav(active)" class="admin-nav">
+  <a th:href="@{/admin/bookings}" class="admin-nav__link"
+     th:classappend="${active == 'bookings'} ? 'admin-nav__link--active'">📋 Бронирования</a>
+  <a th:href="@{/restaurants}" class="admin-nav__link"
+     th:classappend="${active == 'restaurants'} ? 'admin-nav__link--active'">🍝 Рестораны и столики</a>
+  <a th:href="@{/admin/users}" class="admin-nav__link"
+     th:classappend="${active == 'users'} ? 'admin-nav__link--active'">👥 Пользователи</a>
+  <a th:href="@{/statistics}" class="admin-nav__link"
+     th:classappend="${active == 'statistics'} ? 'admin-nav__link--active'">📊 Статистика</a>
+</nav>
+
+<!-- ===================== ПОДВАЛ ===================== -->
+<footer th:fragment="footer" class="footer">
+  <div class="container footer__inner">
+    <div>
+      <p class="footer__logo">Вкус Италии</p>
+      <p class="footer__text">Сеть итальянских ресторанов</p>
+    </div>
+    <div>
+      <p class="footer__title">Навигация</p>
+      <a th:href="@{/restaurants}">Рестораны</a>
+      <a th:href="@{/#about}">О нас</a>
+      <a th:href="@{/about}">Об авторе</a>
+    </div>
+    <div>
+      <p class="footer__title">Контакты</p>
+      <p class="footer__text">Москва</p>
+      <p class="footer__text">Ежедневно 10:00 – 23:00</p>
+    </div>
+  </div>
+  <p class="footer__copy">© 2026 Вкус Италии · Курсовая работа</p>
+</footer>
+
+<!-- ===================== ОКНО ФОТО + СКРИПТ ===================== -->
+<div th:fragment="scripts">
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox__close" type="button" aria-label="Закрыть">×</button>
+    <img src="" alt="" class="lightbox__img">
+  </div>
+  <script th:src="@{/js/main.js}"></script>
+</div>
+
+</body>
+</html>

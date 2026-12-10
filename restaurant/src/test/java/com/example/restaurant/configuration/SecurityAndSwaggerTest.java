@@ -10,6 +10,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -107,7 +108,7 @@ class SecurityAndSwaggerTest {
 
     @Test
     void loginRegistrationAndAccessRules(CapturedOutput output) throws Exception {
-        // вход в клиенте JavaFX = проверка логина и пароля через /api/auth/me
+        // вход клиента REST API = проверка логина и пароля через /api/auth/me
         mvc.perform(get("/api/auth/me").with(httpBasic("admin", ADMIN_PASSWORD)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.role").value("ADMIN"))
@@ -135,10 +136,19 @@ class SecurityAndSwaggerTest {
     }
 
     @Test
-    void webPagesAreGone() throws Exception {
-        // интерфейс — только клиент JavaFX, HTML-страниц на сервере нет
-        mvc.perform(get("/restaurants").with(httpBasic("guest", GUEST_PASSWORD)))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.status").value(404));
+    void sitePagesRequireLoginExceptHomeAboutAndRegistration() throws Exception {
+        // без входа открыты только главная, «Об авторе», вход и регистрация
+        mvc.perform(get("/")).andExpect(status().isOk());
+        mvc.perform(get("/about")).andExpect(status().isOk());
+        mvc.perform(get("/login")).andExpect(status().isOk());
+        mvc.perform(get("/register")).andExpect(status().isOk());
+        // все функции системы — только после входа
+        for (String page : new String[]{"/restaurants", "/restaurants/1", "/bookings/my", "/profile"}) {
+            mvc.perform(get(page)).andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/login"));
+        }
+        // после входа через форму список ресторанов доступен
+        mvc.perform(formLogin("/login").user("guest").password(GUEST_PASSWORD))
+                .andExpect(redirectedUrl("/restaurants"));
     }
 }

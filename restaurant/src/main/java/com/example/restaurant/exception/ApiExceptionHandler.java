@@ -17,17 +17,16 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Обработка всех ошибок сервера: ответ всегда в JSON (ApiError) с понятным сообщением,
- * которое клиент JavaFX показывает пользователю во всплывающем окне.
+ * Ошибки REST API (пакет controller.api) в формате JSON (ApiError).
+ * Стоит раньше GlobalExceptionHandler, который обслуживает HTML-страницы сайта.
  */
 @Slf4j
-@RestControllerAdvice
+@RestControllerAdvice(basePackages = "com.example.restaurant.controller.api")
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class ApiExceptionHandler {
 
@@ -56,13 +55,6 @@ public class ApiExceptionHandler {
         log.warn("API 409 на {}: нарушено ограничение БД", request.getRequestURI());
         return build(HttpStatus.CONFLICT, "Конфликт данных",
                 "Операция нарушает целостность данных: объект связан с другими записями", request);
-    }
-
-    /** Несуществующий адрес — 404 */
-    @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<ApiError> noResource(NoResourceFoundException ex, HttpServletRequest request) {
-        log.warn("API 404: несуществующий адрес {}", request.getRequestURI());
-        return build(HttpStatus.NOT_FOUND, "Не найдено", "Такого адреса не существует", request);
     }
 
     /** Ошибки валидации тела запроса (@Valid) */
