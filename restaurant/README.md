@@ -199,7 +199,8 @@ curl.exe -u guest:guest123 http://localhost:8081/api/bookings/my
 - `V1__init_schema.sql` — таблицы `users`, `restaurants`, `restaurant_tables`, `bookings`, `reviews`
   с ограничениями NOT NULL, UNIQUE, внешними ключами, CHECK для enum-полей и индексами
   (внешние ключи, `bookings.booking_date`, `bookings.status`).
-- `V2__seed_data.sql` — три ресторана сети и их столики.
+- `V2__seed_data.sql` — начальные рестораны сети и их столики.
+- `V3__remove_restaurant_3.sql` — удаление ресторана без названия («Ресторан 3») и зоны «Комната с PS5».
 
 Применённые миграции записываются в таблицу `flyway_schema_history`, повторно они не выполняются.
 **Чтобы изменить схему, добавьте новый файл** `V3__описание.sql` (уже применённые файлы менять нельзя —

@@ -68,10 +68,10 @@ class BookingFlowIntegrationTest {
     void flywayCreatedSchemaAndSeedData() {
         List<String> versions = jdbc.queryForList(
                 "SELECT version FROM flyway_schema_history WHERE success ORDER BY installed_rank", String.class);
-        assertThat(versions).containsExactly("1", "2");
+        assertThat(versions).containsExactly("1", "2", "3");
         assertThat(restaurantRepository.findAll()).extracting(Restaurant::getName)
-                .containsExactlyInAnyOrder("Мама в Риме", "Папа в Милане", "Ресторан 3");
-        assertThat(tableRepository.count()).isEqualTo(18);
+                .containsExactlyInAnyOrder("Мама в Риме", "Папа в Милане");
+        assertThat(tableRepository.count()).isEqualTo(13);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM pg_indexes WHERE indexname IN "
                 + "('idx_bookings_booking_date', 'idx_bookings_status', 'idx_bookings_user_id')", Integer.class))
                 .isEqualTo(3);

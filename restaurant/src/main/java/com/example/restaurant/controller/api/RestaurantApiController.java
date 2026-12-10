@@ -71,7 +71,7 @@ public class RestaurantApiController {
     }
 
     @GetMapping("/{id}/zones")
-    @Operation(summary = "Зоны ресторана", description = "Например: зал на 1 этаже, веранда, комната с PS5.")
+    @Operation(summary = "Зоны ресторана", description = "Например: зал на 1 этаже, основной зал, веранда.")
     @ApiResponse(responseCode = "200", description = "Список зон")
     @ApiResponse(responseCode = "404", description = "Ресторан не найден",
             content = @Content(schema = @Schema(implementation = ApiError.class)))

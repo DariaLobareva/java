@@ -19,7 +19,7 @@ class EnumTitlesTest {
         }
         assertThat(BookingStatus.NEW.getTitle()).isEqualTo("Новая");
         assertThat(Role.ADMIN.getTitle()).isEqualTo("Администратор");
-        assertThat(Zone.PS5_ROOM.getTitle()).isEqualTo("Комната с PS5");
+        assertThat(Zone.VERANDA.getTitle()).isEqualTo("Веранда");
     }
 
     @Test

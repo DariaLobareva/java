@@ -5,8 +5,7 @@ public enum Zone {
     FLOOR_1("Зал, 1 этаж"),
     FLOOR_2("Зал, 2 этаж"),
     HALL("Основной зал"),
-    VERANDA("Веранда"),
-    PS5_ROOM("Комната с PS5");
+    VERANDA("Веранда");
 
     private final String title;
 

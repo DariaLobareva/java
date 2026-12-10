@@ -52,7 +52,7 @@ class TableControllerTest {
 
     @Test
     void tablesAndEditPages() throws Exception {
-        RestaurantTable inactive = TestData.table(11L, table.getRestaurant(), 2, 8, Zone.PS5_ROOM);
+        RestaurantTable inactive = TestData.table(11L, table.getRestaurant(), 2, 8, Zone.VERANDA);
         inactive.setActive(false);
         when(tableService.findByRestaurant(1L)).thenReturn(List.of(table, inactive));
         mvc.perform(get(TABLES)).andExpect(status().isOk()).andExpect(view().name("tables"));

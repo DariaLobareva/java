@@ -81,7 +81,7 @@
                     <label class="table-option" th:each="t, st : ${availableTables}">
                         <input type="radio" name="tableId" th:value="${t.id}" th:checked="${st.first}">
                         <span class="table-option__body">
-                            <strong th:text="${t.zone.name() == 'PS5_ROOM'} ? 'Комната с PS5' : 'Столик №' + ${t.number}">Столик №1</strong>
+                            <strong th:text="'Столик №' + ${t.number}">Столик №1</strong>
                             <span th:text="${t.zone.title}">Веранда</span>
                             <span class="muted" th:text="'до ' + ${t.seats} + ' гостей'">до 4 гостей</span>
                         </span>
