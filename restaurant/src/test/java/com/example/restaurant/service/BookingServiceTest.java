@@ -28,7 +28,6 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class BookingServiceTest {
-
     @Mock
     private BookingRepository bookingRepository;
     @Mock
@@ -51,7 +50,6 @@ class BookingServiceTest {
 
     @Nested
     class Create {
-
         @BeforeEach
         void stubTable() {
             when(tableService.findById(table.getId())).thenReturn(table);
@@ -187,8 +185,6 @@ class BookingServiceTest {
         assertThat(bookingService.findByUser(2L, BookingStatus.COMPLETED)).containsExactly(done);
     }
 
-    // ================= Переходы статусов =================
-
     private Booking stubBooking(BookingStatus status) {
         Booking b = TestData.booking(status);
         when(bookingRepository.findById(b.getId())).thenReturn(Optional.of(b));
@@ -274,11 +270,8 @@ class BookingServiceTest {
         assertThat(b.getStatus()).isEqualTo(BookingStatus.NEW);
     }
 
-    // ================= Поиск для администратора =================
-
     @Nested
     class Search {
-
         private Booking b1;
         private Booking b2;
         private Booking b3;
@@ -335,9 +328,7 @@ class BookingServiceTest {
                     .containsExactly(b3);
 
             when(bookingRepository.findAll()).thenReturn(List.of(b1, b2, b3));
-            // поиск по логину
             assertThat(bookingService.search(null, null, null, "bor", "date", "asc")).containsExactly(b2);
-            // пустая строка гостя — фильтр не применяется
             assertThat(bookingService.search(null, null, null, " ", "date", "asc")).hasSize(3);
             assertThat(bookingService.search(null, BookingStatus.CANCELLED, null, null, "date", "asc")).isEmpty();
         }

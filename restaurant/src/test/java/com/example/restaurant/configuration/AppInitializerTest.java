@@ -18,7 +18,6 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith({MockitoExtension.class, OutputCaptureExtension.class})
 class AppInitializerTest {
-
     @Mock
     private UserRepository userRepository;
     @Mock

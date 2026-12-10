@@ -35,7 +35,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import(MvcTestConfig.class)
 @WithMockUser(username = "admin", roles = "ADMIN")
 class AdminCrudApiControllerTest {
-
     private static final String RESTAURANT = """
             {"name":" Новый ","theme":"Тема","description":"Описание","city":"Казань","address":"ул. Баумана, 1",
              "phone":"+7 843 000-00-00","openTime":"10:00","closeTime":"22:00",
@@ -50,8 +49,6 @@ class AdminCrudApiControllerTest {
     @MockitoBean
     private UserService userService;
 
-    // ===================== доступ =====================
-
     @Test
     @WithMockUser(username = "guest", roles = "GUEST")
     void guestCannotManage() throws Exception {
@@ -61,8 +58,6 @@ class AdminCrudApiControllerTest {
         mvc.perform(get("/api/admin/users")).andExpect(status().isForbidden());
         verifyNoInteractions(restaurantService, tableService, userService);
     }
-
-    // ===================== рестораны =====================
 
     @Test
     void createRestaurant() throws Exception {
@@ -126,8 +121,6 @@ class AdminCrudApiControllerTest {
         mvc.perform(delete("/api/admin/restaurants/3")).andExpect(status().isNotFound());
     }
 
-    // ===================== столики =====================
-
     @Test
     void createAndUpdateTable() throws Exception {
         when(restaurantService.findById(1L)).thenReturn(TestData.restaurant());
@@ -186,8 +179,6 @@ class AdminCrudApiControllerTest {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("есть брони")));
     }
-
-    // ===================== пользователи =====================
 
     @Test
     void listUsers() throws Exception {

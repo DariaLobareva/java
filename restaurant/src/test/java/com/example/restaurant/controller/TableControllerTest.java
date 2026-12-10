@@ -32,7 +32,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import(MvcTestConfig.class)
 @WithMockUser(roles = "ADMIN")
 class TableControllerTest {
-
     private static final String TABLES = "/admin/restaurants/1/tables";
 
     @Autowired

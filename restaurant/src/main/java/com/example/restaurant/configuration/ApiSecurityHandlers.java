@@ -16,17 +16,12 @@ import tools.jackson.databind.json.JsonMapper;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
-/**
- * Ответы 401 и 403 для REST API в JSON (вместо редиректа на страницу входа).
- */
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class ApiSecurityHandlers implements AuthenticationEntryPoint, AccessDeniedHandler {
-
     private final JsonMapper jsonMapper;
 
-    /** 401: не передан или неверен логин/пароль */
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response,
                          AuthenticationException authException) throws IOException {
@@ -36,7 +31,6 @@ public class ApiSecurityHandlers implements AuthenticationEntryPoint, AccessDeni
                 "Укажите логин и пароль (HTTP Basic)", request.getRequestURI()));
     }
 
-    /** 403: пользователь вошёл, но у него нет нужной роли */
     @Override
     public void handle(HttpServletRequest request, HttpServletResponse response,
                        AccessDeniedException accessDeniedException) throws IOException {

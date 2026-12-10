@@ -16,7 +16,6 @@ public record UserResponse(
         @Schema(description = "Роль", example = "GUEST") Role role,
         @Schema(description = "Название роли", example = "Пользователь") String roleTitle,
         @Schema(description = "Дата регистрации") LocalDateTime createdAt) {
-
     public static UserResponse from(User u) {
         return new UserResponse(u.getId(), u.getLogin(), u.getFullName(), u.getPhone(), u.getEmail(),
                 u.getRole(), u.getRole().getTitle(), u.getCreatedAt());

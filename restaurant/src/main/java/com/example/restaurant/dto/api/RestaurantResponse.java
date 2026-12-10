@@ -19,7 +19,6 @@ public record RestaurantResponse(
         @Schema(description = "Адрес фотографии") String imageUrl,
         @Schema(description = "Адрес фотографии меню") String menuImageUrl,
         @Schema(description = "Средняя оценка по отзывам (0 — отзывов нет)", example = "4.5") Double rating) {
-
     public static RestaurantResponse from(Restaurant r, Double rating) {
         return new RestaurantResponse(r.getId(), r.getName(), r.getTheme(), r.getDescription(), r.getCity(),
                 r.getAddress(), r.getPhone(), r.getOpenTime(), r.getCloseTime(), r.getImageUrl(),

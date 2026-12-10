@@ -16,7 +16,6 @@ public record ApiError(
         String message,
         @Schema(description = "Адрес запроса", example = "/api/bookings") String path,
         @Schema(description = "Ошибки по полям (для ошибок валидации)") Map<String, String> fieldErrors) {
-
     public static ApiError of(int status, String error, String message, String path) {
         return new ApiError(LocalDateTime.now(), status, error, message, path, Map.of());
     }

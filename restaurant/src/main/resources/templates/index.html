@@ -9,10 +9,8 @@
 </head>
 <body>
 
-<!-- ===================== ШАПКА (прозрачная поверх фото) ===================== -->
 <header th:replace="~{fragments :: header(false)}"></header>
 
-<!-- ===================== ГЛАВНЫЙ ЭКРАН ===================== -->
 <section class="hero">
     <div class="hero__overlay"></div>
     <div class="container hero__content">
@@ -34,7 +32,6 @@
     </div>
 </section>
 
-<!-- ===================== О СЕТИ ===================== -->
 <section class="section" id="about">
     <div class="container about">
         <div class="about__text reveal">
@@ -70,7 +67,6 @@
     </div>
 </section>
 
-<!-- ===================== РЕСТОРАНЫ ===================== -->
 <section class="section section--sand" id="restaurants">
     <div class="container">
         <div class="section__head reveal">
@@ -80,7 +76,6 @@
         </div>
 
         <div class="restaurants">
-            <!-- Карточка повторяется для каждого ресторана из базы -->
             <article class="card reveal" th:each="r : ${restaurants}">
                 <a href="#" th:href="@{/restaurants/{id}(id=${r.id})}" class="card__image">
                     <img src="../static/images/restaurant1.jpg"
@@ -104,7 +99,6 @@
                 </div>
             </article>
 
-            <!-- Пример второй карточки — виден только при открытии файла без сервера -->
             <article class="card reveal" th:remove="all">
                 <a href="#" class="card__image"><img src="../static/images/restaurant2.jpg" alt=""></a>
                 <div class="card__body">
@@ -128,7 +122,6 @@
     </div>
 </section>
 
-<!-- ===================== БЛЮДА ===================== -->
 <section class="section" id="dishes">
     <div class="container">
         <div class="section__head reveal">
@@ -167,7 +160,6 @@
     </div>
 </section>
 
-<!-- ===================== ПРИЗЫВ К БРОНИРОВАНИЮ ===================== -->
 <section class="cta">
     <div class="container cta__inner reveal">
         <p class="cta__script">Buon appetito!</p>
@@ -177,10 +169,8 @@
     </div>
 </section>
 
-<!-- ===================== ПОДВАЛ ===================== -->
 <footer th:replace="~{fragments :: footer}"></footer>
 
-<!-- Окно увеличенного фото и скрипт -->
 <div th:replace="~{fragments :: scripts}"></div>
 </body>
 </html>

@@ -16,7 +16,6 @@
 
     <div th:replace="~{fragments :: flash}"></div>
 
-    <!-- ===== Добавить столик ===== -->
     <div class="panel">
       <h2 class="panel__title">Добавить столик</h2>
       <form th:action="@{/admin/tables/save}" method="post" class="filters filters--form">
@@ -39,7 +38,6 @@
       </form>
     </div>
 
-    <!-- ===== Список столиков ===== -->
     <div class="table-wrap" th:unless="${#lists.isEmpty(tables)}">
       <table class="table">
         <thead>

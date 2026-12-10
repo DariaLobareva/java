@@ -32,7 +32,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest({ProfileController.class, ReviewController.class, AboutController.class, StatisticsController.class})
 @Import(MvcTestConfig.class)
 class ProfileReviewAboutStatisticsControllerTest {
-
     @Autowired
     private MockMvc mvc;
     @MockitoBean
@@ -52,14 +51,10 @@ class ProfileReviewAboutStatisticsControllerTest {
         when(bookingService.findById(100L)).thenReturn(completed);
     }
 
-    // ===== Об авторе =====
-
     @Test
     void aboutIsPublic() throws Exception {
         mvc.perform(get("/about")).andExpect(status().isOk()).andExpect(view().name("about"));
     }
-
-    // ===== Профиль =====
 
     @Test
     void profileRequiresLogin() throws Exception {
@@ -84,8 +79,6 @@ class ProfileReviewAboutStatisticsControllerTest {
                 .andExpect(flash().attribute("error", "ФИО не может быть пустым"));
         verify(userService, never()).updateProfile(any(), any(), any(), any());
     }
-
-    // ===== Отзывы =====
 
     @Test
     @WithMockUser(username = "guest")
@@ -122,8 +115,6 @@ class ProfileReviewAboutStatisticsControllerTest {
                 .andExpect(view().name("review-form"))
                 .andExpect(model().attribute("error", "Вы уже оставили отзыв об этом визите"));
     }
-
-    // ===== Статистика =====
 
     @Test
     @WithMockUser(roles = "GUEST")

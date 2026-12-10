@@ -1,18 +1,13 @@
-/* =========================================================
-   Вкус Италии — общие стили сайта
-   ========================================================= */
-
-/* ---------- 1. Цвета и шрифты (меняются в одном месте) ---------- */
 :root {
-    --cream:      #F5EBDD;   /* сливочный — основной фон */
-    --coffee:     #6B3828;   /* кофейный — заголовки и текст */
-    --terracotta: #B85C38;   /* терракотовый — кнопки и акценты */
-    --olive:      #78815A;   /* оливковый — декоративные элементы */
-    --sand:       #D9B98F;   /* песочный — карточки и разделители */
-    --graphite:   #29231F;   /* графитовый — футер и тёмные блоки */
+    --cream:      #F5EBDD;
+    --coffee:     #6B3828;
+    --terracotta: #B85C38;
+    --olive:      #78815A;
+    --sand:       #D9B98F;
+    --graphite:   #29231F;
 
     --white:      #FFFDF9;
-    --text-soft:  #8A6656;   /* приглушённый текст */
+    --text-soft:  #8A6656;
     --terracotta-dark: #9E4A2A;
 
     --font-title:  'Cormorant Garamond', Georgia, serif;
@@ -23,7 +18,6 @@
     --shadow: 0 10px 30px rgba(41, 35, 31, 0.12);
 }
 
-/* ---------- 2. Базовые настройки ---------- */
 *,
 *::before,
 *::after {
@@ -33,8 +27,8 @@
 }
 
 html {
-    scroll-behavior: smooth;      /* плавная прокрутка по ссылкам #restaurants и т.д. */
-    scroll-padding-top: 80px;     /* чтобы шапка не закрывала заголовок раздела */
+    scroll-behavior: smooth;
+    scroll-padding-top: 80px;
 }
 
 body {
@@ -62,7 +56,6 @@ a {
     padding: 0 20px;
 }
 
-/* ---------- 3. Кнопки ---------- */
 .btn {
     display: inline-block;
     padding: 14px 28px;
@@ -110,7 +103,6 @@ a {
     color: var(--coffee);
 }
 
-/* ---------- 4. Шапка ---------- */
 .header {
     position: fixed;
     top: 0;
@@ -121,8 +113,6 @@ a {
     transition: background 0.3s, padding 0.3s, box-shadow 0.3s;
 }
 
-/* --scrolled добавляется из main.js при прокрутке,
-   --solid стоит всегда на внутренних страницах */
 .header--scrolled,
 .header--solid {
     padding: 10px 0;
@@ -190,7 +180,6 @@ a {
     display: inline;
 }
 
-/* после прокрутки шапка светлая — текст делаем тёмным */
 .header--scrolled .logo,
 .header--scrolled .nav__link,
 .header--scrolled .nav__user,
@@ -205,7 +194,6 @@ a {
     color: var(--terracotta);
 }
 
-/* кнопка «бургер» для телефонов, на компьютере скрыта */
 .burger {
     display: none;
     flex-direction: column;
@@ -229,7 +217,6 @@ a {
     background: var(--coffee);
 }
 
-/* ---------- 5. Главный экран ---------- */
 .hero {
     position: relative;
     display: flex;
@@ -240,7 +227,6 @@ a {
     color: var(--cream);
 }
 
-/* затемнение поверх фото, чтобы текст читался */
 .hero__overlay {
     position: absolute;
     inset: 0;
@@ -248,7 +234,7 @@ a {
 }
 
 .hero__content {
-    position: relative;   /* выше затемнения */
+    position: relative;
     max-width: 1180px;
 }
 
@@ -267,7 +253,6 @@ a {
     line-height: 1;
 }
 
-/* полоска итальянского флага */
 .flag {
     display: flex;
     gap: 4px;
@@ -303,7 +288,6 @@ a {
     gap: 14px;
 }
 
-/* ---------- 6. Общие разделы ---------- */
 .section {
     padding: 100px 0;
 }
@@ -344,7 +328,6 @@ a {
     color: var(--text-soft);
 }
 
-/* ---------- 7. О сети ---------- */
 .about {
     display: grid;
     grid-template-columns: 1.1fr 0.9fr;
@@ -394,7 +377,6 @@ a {
     color: var(--text-soft);
 }
 
-/* ---------- 8. Карточки ресторанов ---------- */
 .restaurants {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -427,7 +409,7 @@ a {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 15%;   /* чтобы логотип ресторана на фото не обрезался */
+    object-position: center 15%;
     transition: transform 0.5s;
 }
 
@@ -478,7 +460,7 @@ a {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    margin-top: auto;   /* кнопки всегда внизу карточки */
+    margin-top: auto;
 }
 
 .card__buttons .btn {
@@ -486,7 +468,6 @@ a {
     text-align: center;
 }
 
-/* ---------- 9. Блюда ---------- */
 .dishes {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -528,7 +509,7 @@ a {
     padding: 40px 18px 16px;
     background: linear-gradient(0deg, rgba(41, 35, 31, 0.85), transparent);
     color: var(--cream);
-    pointer-events: none;   /* клик проходит сквозь подпись на картинку */
+    pointer-events: none;
 }
 
 .dish figcaption span {
@@ -542,7 +523,6 @@ a {
     color: var(--sand);
 }
 
-/* ---------- 10. Призыв к бронированию ---------- */
 .cta {
     padding: 90px 0;
     background: var(--olive);
@@ -568,7 +548,6 @@ a {
     color: rgba(245, 235, 221, 0.85);
 }
 
-/* ---------- 11. Подвал ---------- */
 .footer {
     padding: 60px 0 24px;
     background: var(--graphite);
@@ -617,7 +596,6 @@ a {
     color: rgba(245, 235, 221, 0.5);
 }
 
-/* ---------- 12. Окно увеличенного фото ---------- */
 .lightbox {
     position: fixed;
     inset: 0;
@@ -656,11 +634,6 @@ a {
     cursor: pointer;
 }
 
-/* =========================================================
-   ВНУТРЕННИЕ СТРАНИЦЫ
-   ========================================================= */
-
-/* ---------- 15. Каркас страницы ---------- */
 .page-main {
     min-height: 70vh;
     padding: 120px 0 80px;
@@ -719,7 +692,6 @@ code {
 
 .flag--center { justify-content: center; }
 
-/* ---------- 16. Сообщения ---------- */
 .alert {
     margin-bottom: 20px;
     padding: 14px 18px;
@@ -734,7 +706,6 @@ code {
 .alert--error   { border-color: var(--terracotta); background: #F4DCD0; color: #8A3B1F; }
 .alert--info    { border-color: var(--sand);       background: #F0E2CC; color: var(--coffee); }
 
-/* ---------- 17. Панели и шаги ---------- */
 .panel {
     margin-bottom: 24px;
     padding: 28px;
@@ -767,7 +738,6 @@ code {
     font-size: 16px;
 }
 
-/* ---------- 18. Формы ---------- */
 .form {
     display: flex;
     flex-direction: column;
@@ -874,7 +844,6 @@ textarea.input { resize: vertical; }
     color: var(--white);
 }
 
-/* ---------- 19. Вход и регистрация ---------- */
 .auth-card {
     width: 100%;
     max-width: 440px;
@@ -906,7 +875,6 @@ textarea.input { resize: vertical; }
     color: var(--text-soft);
 }
 
-/* ---------- 20. Фильтры и поиск ---------- */
 .filters {
     display: flex;
     flex-wrap: wrap;
@@ -923,10 +891,10 @@ textarea.input { resize: vertical; }
 
 .filters--form { align-items: flex-end; margin-bottom: 0; }
 .filters--form .field { flex: 1 1 150px; }
+.filters--form .field .input { flex: none; width: 100%; min-width: 0; }
 
-/* ---------- 21. Таблицы ---------- */
 .table-wrap {
-    overflow-x: auto;   /* на узком экране таблица прокручивается вбок */
+    overflow-x: auto;
     border: 1px solid var(--sand);
     border-radius: var(--radius);
     background: var(--white);
@@ -1005,7 +973,6 @@ textarea.input { resize: vertical; }
 
 .empty-block .btn { margin-top: 16px; }
 
-/* ---------- 22. Статусы ---------- */
 .badge {
     display: inline-block;
     padding: 4px 12px;
@@ -1021,7 +988,6 @@ textarea.input { resize: vertical; }
 .badge--rejected  { background: #F4DCD0; color: #8A3B1F; }
 .badge--cancelled { background: #E8E2DC; color: #6F6259; }
 
-/* ---------- 23. Меню админ-панели ---------- */
 .admin-nav {
     display: flex;
     flex-wrap: wrap;
@@ -1049,7 +1015,6 @@ textarea.input { resize: vertical; }
 
 .admin-nav__link--active:hover { background: var(--terracotta-dark); }
 
-/* ---------- 24. Страница ресторана ---------- */
 .details {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1205,7 +1170,6 @@ textarea.input { resize: vertical; }
     letter-spacing: 2px;
 }
 
-/* ---------- 25. Бронирование ---------- */
 .table-choice {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -1214,7 +1178,7 @@ textarea.input { resize: vertical; }
 
 .table-option input {
     position: absolute;
-    opacity: 0;          /* прячем кружок, выбираем всю карточку */
+    opacity: 0;
 }
 
 .table-option__body {
@@ -1245,10 +1209,9 @@ textarea.input { resize: vertical; }
     background: #F1E4D1;
 }
 
-/* ---------- 26. Звёзды для отзыва ---------- */
 .stars {
     display: flex;
-    flex-direction: row-reverse;   /* 5…1 в коде → 1…5 на экране */
+    flex-direction: row-reverse;
     justify-content: flex-end;
     gap: 4px;
 }
@@ -1263,14 +1226,12 @@ textarea.input { resize: vertical; }
     transition: color 0.15s;
 }
 
-/* выбранная звезда и все левее неё; при наведении — так же */
 .stars input:checked ~ label,
 .stars label:hover,
 .stars label:hover ~ label {
     color: var(--terracotta);
 }
 
-/* ---------- 27. Статистика ---------- */
 .stat-cards {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -1308,7 +1269,6 @@ textarea.input { resize: vertical; }
 
 .charts .panel { margin-bottom: 0; }
 
-/* ---------- 28. Профиль и «Об авторе» ---------- */
 .profile-info {
     display: flex;
     flex-wrap: wrap;
@@ -1351,7 +1311,6 @@ textarea.input { resize: vertical; }
 
 .about-author p + p { margin-top: 10px; }
 
-/* ---------- 29. Страница ошибки ---------- */
 .error-page { text-align: center; }
 
 .error-page__code {
@@ -1375,7 +1334,6 @@ textarea.input { resize: vertical; }
     color: var(--olive);
 }
 
-/* ---------- 13. Плавное появление при прокрутке ---------- */
 .reveal {
     opacity: 0;
     transform: translateY(30px);
@@ -1387,7 +1345,6 @@ textarea.input { resize: vertical; }
     transform: none;
 }
 
-/* ---------- 14. Адаптация под планшеты и телефоны ---------- */
 @media (max-width: 960px) {
     .about,
     .details,
@@ -1415,7 +1372,6 @@ textarea.input { resize: vertical; }
         display: flex;
     }
 
-    /* меню выезжает сверху, когда нажата кнопка-бургер */
     .nav {
         position: absolute;
         top: 100%;

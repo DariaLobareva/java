@@ -13,7 +13,6 @@
 
     <div th:replace="~{fragments :: flash}"></div>
 
-    <!-- Фильтр по статусу -->
     <form th:action="@{/bookings/my}" method="get" class="filters">
       <select name="status" class="input">
         <option value="">Все статусы</option>

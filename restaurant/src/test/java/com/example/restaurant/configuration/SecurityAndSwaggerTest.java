@@ -17,16 +17,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/**
- * Полный контекст приложения на H2 (профиль test): настоящие пользователи из AppInitializer,
- * настоящая проверка паролей BCrypt, Swagger/OpenAPI и события входа.
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ExtendWith(OutputCaptureExtension.class)
 class SecurityAndSwaggerTest {
-
-    // пароли из src/test/resources/application-test.properties
     private static final String GUEST_PASSWORD = "guest-test-pass";
     private static final String ADMIN_PASSWORD = "admin-test-pass";
 
@@ -84,7 +78,6 @@ class SecurityAndSwaggerTest {
 
     @Test
     void postWithoutCsrfTokenReachesController() throws Exception {
-        // POST без CSRF-токена доходит до контроллера (бронь не найдена → JSON 404)
         mvc.perform(post("/api/bookings/99999/cancel").with(httpBasic("guest", GUEST_PASSWORD)))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
@@ -108,7 +101,6 @@ class SecurityAndSwaggerTest {
 
     @Test
     void loginRegistrationAndAccessRules(CapturedOutput output) throws Exception {
-        // вход клиента REST API = проверка логина и пароля через /api/auth/me
         mvc.perform(get("/api/auth/me").with(httpBasic("admin", ADMIN_PASSWORD)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.role").value("ADMIN"))
@@ -117,10 +109,8 @@ class SecurityAndSwaggerTest {
                 .contains("Вход в клиентское приложение: пользователь 'admin'")
                 .doesNotContain(ADMIN_PASSWORD);
 
-        // без входа функции системы недоступны, даже справочник ресторанов
         mvc.perform(get("/api/restaurants")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/auth/me")).andExpect(status().isUnauthorized());
-        // а регистрация, картинки и документация — доступны
         mvc.perform(get("/images/restaurant1.jpg")).andExpect(status().isOk());
 
         mvc.perform(post("/api/auth/register").contentType("application/json").content("""
@@ -137,17 +127,14 @@ class SecurityAndSwaggerTest {
 
     @Test
     void sitePagesRequireLoginExceptHomeAboutAndRegistration() throws Exception {
-        // без входа открыты только главная, «Об авторе», вход и регистрация
         mvc.perform(get("/")).andExpect(status().isOk());
         mvc.perform(get("/about")).andExpect(status().isOk());
         mvc.perform(get("/login")).andExpect(status().isOk());
         mvc.perform(get("/register")).andExpect(status().isOk());
-        // все функции системы — только после входа
         for (String page : new String[]{"/restaurants", "/restaurants/1", "/bookings/my", "/profile"}) {
             mvc.perform(get(page)).andExpect(status().is3xxRedirection())
                     .andExpect(redirectedUrl("/login"));
         }
-        // после входа через форму список ресторанов доступен
         mvc.perform(formLogin("/login").user("guest").password(GUEST_PASSWORD))
                 .andExpect(redirectedUrl("/restaurants"));
     }

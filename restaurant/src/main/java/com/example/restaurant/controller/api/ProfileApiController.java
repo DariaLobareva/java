@@ -25,7 +25,6 @@ import java.security.Principal;
 @ApiResponse(responseCode = "401", description = "Нужна авторизация",
         content = @Content(schema = @Schema(implementation = ApiError.class)))
 public class ProfileApiController {
-
     private final UserService userService;
 
     @GetMapping

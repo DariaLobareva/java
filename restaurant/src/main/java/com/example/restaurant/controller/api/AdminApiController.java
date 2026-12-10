@@ -40,7 +40,6 @@ import java.util.List;
 @ApiResponse(responseCode = "403", description = "Недостаточно прав (нужна роль ADMIN)",
         content = @Content(schema = @Schema(implementation = ApiError.class)))
 public class AdminApiController {
-
     private final BookingService bookingService;
     private final StatisticsService statisticsService;
 

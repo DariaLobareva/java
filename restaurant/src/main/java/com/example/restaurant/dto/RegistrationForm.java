@@ -8,7 +8,6 @@ import lombok.Data;
 
 @Data
 public class RegistrationForm {
-
     @NotBlank(message = "Введите логин")
     @Size(min = 3, max = 50, message = "Логин должен быть от 3 до 50 символов")
     @Pattern(regexp = "^[a-zA-Z0-9_]+$", message = "Логин может содержать только латинские буквы, цифры и _")

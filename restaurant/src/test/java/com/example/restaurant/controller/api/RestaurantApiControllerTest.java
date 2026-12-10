@@ -32,7 +32,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import(MvcTestConfig.class)
 @WithMockUser(username = "guest", roles = "GUEST")
 class RestaurantApiControllerTest {
-
     @Autowired
     private MockMvc mvc;
     @MockitoBean

@@ -1,9 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-    Настройка логирования.
-    - dev и другие профили: консоль + файл logs/restaurant.log с ротацией по дате и размеру (14 дней);
-    - docker и test: только консоль (в Docker логи читаются через `docker compose logs`).
--->
 <configuration>
     <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
 

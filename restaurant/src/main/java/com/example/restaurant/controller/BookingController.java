@@ -31,18 +31,11 @@ import java.util.List;
 @Controller
 @RequiredArgsConstructor
 public class BookingController {
-
     private final BookingService bookingService;
     private final RestaurantService restaurantService;
     private final TableService tableService;
     private final UserService userService;
 
-    // ===================== Пользователь (нужен вход) =====================
-
-    /**
-     * Шаг 1: пользователь выбирает зону, дату, время и число гостей.
-     * Шаг 2: если всё указано, показываем свободные столики.
-     */
     @GetMapping("/bookings/new")
     public String bookingForm(@RequestParam Long restaurantId,
                               @RequestParam(required = false) Zone zone,
@@ -61,7 +54,6 @@ public class BookingController {
         return "booking-form";
     }
 
-    /** Шаг 3: пользователь выбрал столик и отправил бронь */
     @PostMapping("/bookings")
     public String createBooking(@RequestParam Long restaurantId,
                                 @RequestParam(required = false) Zone zone,
@@ -88,7 +80,6 @@ public class BookingController {
         return "redirect:/bookings/my";
     }
 
-    /** Мои бронирования */
     @GetMapping("/bookings/my")
     public String myBookings(@RequestParam(required = false) BookingStatus status,
                              Principal principal, Model model) {
@@ -111,9 +102,6 @@ public class BookingController {
         return "redirect:/bookings/my";
     }
 
-    // ===================== Администратор =====================
-
-    /** Все бронирования всех ресторанов с фильтрами и сортировкой */
     @GetMapping("/admin/bookings")
     public String adminBookings(@RequestParam(required = false) Long restaurantId,
                                 @RequestParam(required = false) BookingStatus status,
@@ -122,7 +110,6 @@ public class BookingController {
                                 @RequestParam(defaultValue = "date") String sort,
                                 @RequestParam(defaultValue = "desc") String dir,
                                 Model model) {
-        // фильтры и сортировка — в сервисе (их же использует REST API)
         List<Booking> bookings = bookingService.search(restaurantId, status, date, guest, sort, dir);
 
         model.addAttribute("bookings", bookings);
@@ -156,8 +143,6 @@ public class BookingController {
         return adminAction(redirect, "Визит отмечен как завершённый", () -> bookingService.complete(id));
     }
 
-    // ===================== Вспомогательные методы =====================
-
     private String adminAction(RedirectAttributes redirect, String successMessage, Runnable action) {
         try {
             action.run();
@@ -169,7 +154,6 @@ public class BookingController {
         return "redirect:/admin/bookings";
     }
 
-    /** Данные для страницы бронирования: ресторан, его зоны и свободные столики */
     private void fillBookingPage(Long restaurantId, Zone zone, BookingForm form, Model model) {
         Restaurant restaurant = restaurantService.findById(restaurantId);
         model.addAttribute("restaurant", restaurant);
@@ -182,11 +166,10 @@ public class BookingController {
         Integer guests = form.getGuestsCount();
 
         if (date == null || start == null || end == null || guests == null) {
-            return;   // ещё не выбрали дату и время — столики не показываем
+            return;
         }
         List<RestaurantTable> tables;
         try {
-            // проверка «конец позже начала» и «гостей больше нуля» — в сервисе
             tables = tableService.findAvailable(restaurantId, zone, date, start, end, guests);
         } catch (BookingException e) {
             model.addAttribute("error", e.getMessage());

@@ -20,11 +20,8 @@ import java.util.Set;
 @Service
 @RequiredArgsConstructor
 public class RestaurantService {
-
-    /** Допустимые поля сортировки списка ресторанов */
     public static final Set<String> SORT_FIELDS = Set.of("name", "city", "rating");
 
-    /** Результат поиска: рестораны, их рейтинги и фактически применённая сортировка */
     public record SearchResult(List<Restaurant> restaurants, Map<Long, Double> ratings, String sort) {
     }
 
@@ -44,11 +41,6 @@ public class RestaurantService {
                         search, search, search, sort);
     }
 
-    /**
-     * Поиск ресторанов по названию, городу или тематике с сортировкой по name, city или rating.
-     * Неизвестное поле сортировки заменяется на name. Рейтинг не хранится в таблице,
-     * поэтому сортировка по нему выполняется здесь.
-     */
     public SearchResult search(String search, String sort, String dir) {
         String field = SORT_FIELDS.contains(sort) ? sort : "name";
         String dbSort = field.equals("rating") ? "name" : field;

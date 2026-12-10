@@ -37,7 +37,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(BookingController.class)
 @Import(MvcTestConfig.class)
 class BookingControllerTest {
-
     @Autowired
     private MockMvc mvc;
     @MockitoBean

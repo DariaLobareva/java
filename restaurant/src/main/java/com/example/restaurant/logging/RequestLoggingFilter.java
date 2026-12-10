@@ -13,17 +13,10 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.List;
 
-/**
- * Логирует каждый HTTP-запрос: метод, адрес, статус ответа и время выполнения.
- * Стоит раньше фильтров Spring Security, поэтому видны и запросы, отклонённые защитой (401/403/302).
- * Строка запроса (?search=...) не пишется — в ней могут быть персональные данные.
- * Статика (/css, /js, /images, favicon) не логируется.
- */
 @Slf4j
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 10)
 public class RequestLoggingFilter extends OncePerRequestFilter {
-
     private static final List<String> STATIC_PREFIXES = List.of("/css/", "/js/", "/images/", "/favicon");
 
     @Override

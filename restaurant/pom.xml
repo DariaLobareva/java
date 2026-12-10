@@ -6,7 +6,7 @@
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
 		<version>4.1.2</version>
-		<relativePath/> <!-- lookup parent from repository -->
+		<relativePath/>
 	</parent>
 	<groupId>com.example</groupId>
 	<artifactId>restaurant</artifactId>
@@ -28,7 +28,6 @@
 	</scm>
 	<properties>
 		<java.version>21</java.version>
-		<!-- springdoc 3.2.0 собран именно под Spring Boot 4.1.2 (3.2.1 уже требует Boot 4.2) -->
 		<springdoc.version>3.2.0</springdoc.version>
 		<jacoco.version>0.8.14</jacoco.version>
 	</properties>
@@ -58,21 +57,17 @@
 			<artifactId>thymeleaf-extras-springsecurity6</artifactId>
 		</dependency>
 
-		<!-- /actuator/health — проверка состояния приложения и БД (HEALTHCHECK в Docker) -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-actuator</artifactId>
 		</dependency>
 
-		<!-- Документация REST API: Swagger UI + OpenAPI 3 -->
 		<dependency>
 			<groupId>org.springdoc</groupId>
 			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
 			<version>${springdoc.version}</version>
 		</dependency>
 
-		<!-- Миграции БД: в Spring Boot 4 автонастройка Flyway вынесена в отдельный стартер,
-		     он подтягивает flyway-core; версии берутся из BOM Spring Boot -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-flyway</artifactId>
@@ -127,7 +122,6 @@
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
 			<scope>test</scope>
 		</dependency>
-		<!-- Интеграционные тесты с настоящим PostgreSQL в Docker (пропускаются, если Docker недоступен) -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-testcontainers</artifactId>
@@ -143,7 +137,6 @@
 			<artifactId>testcontainers-postgresql</artifactId>
 			<scope>test</scope>
 		</dependency>
-		<!-- Встроенная БД для быстрых slice-тестов без Docker -->
 		<dependency>
 			<groupId>com.h2database</groupId>
 			<artifactId>h2</artifactId>
@@ -161,22 +154,18 @@
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
 				<configuration>
-					<!-- все тесты по умолчанию идут в профиле test (H2, логи только в консоль) -->
 					<systemPropertyVariables>
 						<spring.profiles.active>test</spring.profiles.active>
 					</systemPropertyVariables>
-					<!-- @{argLine} — агент JaCoCo; mockito подключается как агент, а не динамически -->
 					<argLine>@{argLine} -XX:+EnableDynamicAgentLoading -Dfile.encoding=UTF-8</argLine>
 				</configuration>
 			</plugin>
-			<!-- Покрытие тестами: отчёт target/site/jacoco, на verify сборка падает при покрытии < 90% -->
 			<plugin>
 				<groupId>org.jacoco</groupId>
 				<artifactId>jacoco-maven-plugin</artifactId>
 				<version>${jacoco.version}</version>
 				<configuration>
 					<excludes>
-						<!-- только точка входа main(); код Lombok исключается через lombok.config (@Generated) -->
 						<exclude>com/example/restaurant/RestaurantApplication.class</exclude>
 					</excludes>
 				</configuration>

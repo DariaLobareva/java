@@ -12,12 +12,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 
-/** Личные данные пользователя */
 @Slf4j
 @Controller
 @RequiredArgsConstructor
 public class ProfileController {
-
     private final UserService userService;
 
     @GetMapping("/profile")

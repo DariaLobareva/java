@@ -12,7 +12,6 @@ public record TableResponse(
         @Schema(description = "Зона", example = "FLOOR_1") Zone zone,
         @Schema(description = "Название зоны", example = "Зал, 1 этаж") String zoneTitle,
         @Schema(description = "Доступен для бронирования", example = "true") Boolean active) {
-
     public static TableResponse from(RestaurantTable t) {
         return new TableResponse(t.getId(), t.getNumber(), t.getSeats(), t.getZone(), t.getZone().getTitle(), t.getActive());
     }

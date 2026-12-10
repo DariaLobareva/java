@@ -32,7 +32,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(RestaurantController.class)
 @Import(MvcTestConfig.class)
 class RestaurantControllerTest {
-
     @Autowired
     private MockMvc mvc;
     @MockitoBean
@@ -46,7 +45,6 @@ class RestaurantControllerTest {
 
     @Test
     void anonymousIsRedirectedToLogin() throws Exception {
-        // все функции системы доступны только после входа
         mvc.perform(get("/restaurants")).andExpect(redirectedUrl("/login"));
         mvc.perform(get("/restaurants/1")).andExpect(redirectedUrl("/login"));
         verifyNoInteractions(restaurantService);

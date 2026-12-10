@@ -14,13 +14,11 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** Управление столиками — только администратор */
 @Slf4j
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/admin")
 public class TableController {
-
     private final TableService tableService;
     private final RestaurantService restaurantService;
 
@@ -41,7 +39,6 @@ public class TableController {
         return "table-form";
     }
 
-    /** Добавление (id пустой) и редактирование (id указан) столика */
     @PostMapping("/tables/save")
     public String save(@RequestParam Long restaurantId,
                        @RequestParam(required = false) Long id,
@@ -63,7 +60,7 @@ public class TableController {
         table.setNumber(number);
         table.setSeats(seats);
         table.setZone(zone);
-        table.setActive(id == null || active);   // новый столик сразу доступен
+        table.setActive(id == null || active);
 
         try {
             tableService.save(table);

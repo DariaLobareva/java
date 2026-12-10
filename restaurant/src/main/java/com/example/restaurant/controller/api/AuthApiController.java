@@ -26,7 +26,6 @@ import java.security.Principal;
 @RequestMapping("/api/auth")
 @Tag(name = "Авторизация", description = "Регистрация и проверка входа")
 public class AuthApiController {
-
     private final UserService userService;
 
     @PostMapping("/register")

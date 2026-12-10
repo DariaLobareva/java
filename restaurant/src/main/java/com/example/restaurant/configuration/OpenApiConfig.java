@@ -8,10 +8,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Описание REST API для Swagger UI (/swagger-ui.html) и /v3/api-docs */
 @Configuration
 public class OpenApiConfig {
-
     public static final String SECURITY_SCHEME = "basicAuth";
 
     @Bean

@@ -22,7 +22,6 @@ import java.util.TreeMap;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class StatisticsService {
-
     private final UserRepository userRepository;
     private final BookingRepository bookingRepository;
     private final RestaurantRepository restaurantRepository;
@@ -36,7 +35,6 @@ public class StatisticsService {
         return bookingRepository.count();
     }
 
-    /** Количество броней по каждому статусу */
     public Map<String, Long> bookingsByStatus() {
         Map<String, Long> result = new LinkedHashMap<>();
         for (BookingStatus status : BookingStatus.values()) {
@@ -45,7 +43,6 @@ public class StatisticsService {
         return result;
     }
 
-    /** Количество броней по ресторанам */
     public Map<String, Long> bookingsByRestaurant() {
         Map<String, Long> result = new LinkedHashMap<>();
         for (Restaurant r : restaurantRepository.findAll()) {
@@ -55,7 +52,6 @@ public class StatisticsService {
         return result;
     }
 
-    /** Среднее время ожидания подтверждения брони, в минутах */
     public double averageWaitMinutes() {
         List<Booking> processed = bookingRepository.findAll().stream()
                 .filter(b -> b.getProcessedAt() != null)
@@ -70,7 +66,6 @@ public class StatisticsService {
         return Math.round(avg * 10) / 10.0;
     }
 
-    /** Популярные часы: сколько броней начинается в каждый час */
     public Map<Integer, Long> bookingsByHour() {
         Map<Integer, Long> result = new TreeMap<>();
         for (Booking b : bookingRepository.findAll()) {
@@ -79,7 +74,6 @@ public class StatisticsService {
         return result;
     }
 
-    /** Средний рейтинг каждого ресторана */
     public Map<String, Double> ratingByRestaurant() {
         Map<String, Double> result = new LinkedHashMap<>();
         for (Restaurant r : restaurantRepository.findAll()) {

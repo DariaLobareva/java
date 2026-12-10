@@ -18,7 +18,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 class ApiExceptionHandlerTest {
-
     private final ApiExceptionHandler handler = new ApiExceptionHandler();
     private final MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/bookings");
 
@@ -36,7 +35,7 @@ class ApiExceptionHandlerTest {
     @Test
     void validationErrorsAreReturnedPerField() throws Exception {
         BeanPropertyBindingResult result = new BeanPropertyBindingResult(new Object(), "request");
-        result.rejectValue(null, "x"); // глобальная ошибка — не попадает в поля
+        result.rejectValue(null, "x");
         result.addError(new org.springframework.validation.FieldError("request", "tableId", "Выберите столик"));
         result.addError(new org.springframework.validation.FieldError("request", "tableId", "второе сообщение"));
         MethodParameter parameter = new MethodParameter(getClass().getDeclaredMethod("dummy", String.class), 0);

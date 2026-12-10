@@ -32,7 +32,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(AdminApiController.class)
 @Import(MvcTestConfig.class)
 class AdminApiControllerTest {
-
     @Autowired
     private MockMvc mvc;
     @MockitoBean

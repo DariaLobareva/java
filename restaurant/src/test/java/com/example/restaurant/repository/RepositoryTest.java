@@ -13,13 +13,8 @@ import java.time.LocalTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Slice-тесты репозиториев на встроенной H2 (профиль test).
- * Тот же запрос existsOverlap проверяется на настоящем PostgreSQL в интеграционных тестах.
- */
 @DataJpaTest
 class RepositoryTest {
-
     @Autowired
     private TestEntityManager em;
     @Autowired
@@ -54,22 +49,20 @@ class RepositoryTest {
         em.flush();
     }
 
-    // ===================== existsOverlap =====================
-
     @Test
     void overlapWhenIntervalsIntersect() {
         booking(table, DATE, 19, 21, BookingStatus.NEW);
-        assertThat(overlaps(table, DATE, 20, 22)).isTrue();   // начинается внутри
-        assertThat(overlaps(table, DATE, 18, 20)).isTrue();   // заканчивается внутри
-        assertThat(overlaps(table, DATE, 18, 22)).isTrue();   // накрывает целиком
-        assertThat(overlaps(table, DATE, 19, 21)).isTrue();   // совпадает
+        assertThat(overlaps(table, DATE, 20, 22)).isTrue();
+        assertThat(overlaps(table, DATE, 18, 20)).isTrue();
+        assertThat(overlaps(table, DATE, 18, 22)).isTrue();
+        assertThat(overlaps(table, DATE, 19, 21)).isTrue();
     }
 
     @Test
     void touchingIntervalsDoNotOverlap() {
         booking(table, DATE, 19, 21, BookingStatus.CONFIRMED);
-        assertThat(overlaps(table, DATE, 21, 23)).isFalse();  // начало = конец существующей
-        assertThat(overlaps(table, DATE, 17, 19)).isFalse();  // конец = начало существующей
+        assertThat(overlaps(table, DATE, 21, 23)).isFalse();
+        assertThat(overlaps(table, DATE, 17, 19)).isFalse();
     }
 
     @Test
@@ -93,8 +86,6 @@ class RepositoryTest {
         assertThat(overlaps(otherTable, DATE, 19, 21)).isFalse();
     }
 
-    // ===================== прочие запросы =====================
-
     @Test
     void bookingFinders() {
         Booking early = booking(table, DATE, 12, 13, BookingStatus.NEW);
@@ -113,7 +104,6 @@ class RepositoryTest {
     void tableQueries() {
         assertThat(tableRepository.findByRestaurantIdOrderByNumber(rome.getId()))
                 .extracting(RestaurantTable::getNumber).containsExactly(1, 2, 3);
-        // неактивный столик №3 на 8 мест не попадает
         assertThat(tableRepository.findByRestaurantIdAndActiveTrueAndSeatsGreaterThanEqualOrderByNumber(rome.getId(), 5))
                 .extracting(RestaurantTable::getNumber).containsExactly(2);
         assertThat(tableRepository.findByRestaurantIdAndZoneAndActiveTrueAndSeatsGreaterThanEqualOrderByNumber(
@@ -160,8 +150,6 @@ class RepositoryTest {
         assertThat(userRepository.findByRole(Role.ADMIN)).extracting(User::getLogin).containsExactly("admin");
         assertThat(userRepository.findByFullNameContainingIgnoreCase("петров")).containsExactly(guest);
     }
-
-    // ===================== helpers =====================
 
     private boolean overlaps(RestaurantTable t, LocalDate date, int startHour, int endHour) {
         return bookingRepository.existsOverlap(t.getId(), date, LocalTime.of(startHour, 0), LocalTime.of(endHour, 0));

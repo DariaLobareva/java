@@ -18,20 +18,15 @@ import java.util.List;
 @Controller
 @RequiredArgsConstructor
 public class RestaurantController {
-
     private final RestaurantService restaurantService;
     private final TableService tableService;
     private final ReviewService reviewService;
 
-    // ===== Доступно всем, даже без входа =====
-
-    /** Список ресторанов с поиском и сортировкой */
     @GetMapping("/restaurants")
     public String list(@RequestParam(required = false) String search,
                        @RequestParam(defaultValue = "name") String sort,
                        @RequestParam(defaultValue = "asc") String dir,
                        Model model) {
-        // поиск и сортировка (в том числе по рейтингу) — в сервисе, их же использует REST API
         RestaurantService.SearchResult result = restaurantService.search(search, sort, dir);
         List<Restaurant> restaurants = result.restaurants();
 
@@ -46,7 +41,6 @@ public class RestaurantController {
         return "restaurants";
     }
 
-    /** Страница ресторана: информация, меню (фото), зоны, столики, отзывы */
     @GetMapping("/restaurants/{id}")
     public String details(@PathVariable Long id, Model model) {
         model.addAttribute("restaurant", restaurantService.findById(id));
@@ -56,8 +50,6 @@ public class RestaurantController {
         model.addAttribute("rating", restaurantService.averageRating(id));
         return "restaurant-details";
     }
-
-    // ===== Управление ресторанами (только администратор) =====
 
     @GetMapping("/admin/restaurants/new")
     public String createForm(Model model) {

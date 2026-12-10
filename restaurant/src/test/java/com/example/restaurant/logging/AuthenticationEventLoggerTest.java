@@ -15,7 +15,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @ExtendWith(OutputCaptureExtension.class)
 class AuthenticationEventLoggerTest {
-
     private final AuthenticationEventLogger logger = new AuthenticationEventLogger();
 
     @Test

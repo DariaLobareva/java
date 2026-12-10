@@ -14,7 +14,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @ExtendWith(OutputCaptureExtension.class)
 class RequestLoggingFilterTest {
-
     private final RequestLoggingFilter filter = new RequestLoggingFilter();
 
     @Test

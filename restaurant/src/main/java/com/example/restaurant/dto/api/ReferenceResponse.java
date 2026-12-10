@@ -13,7 +13,6 @@ public record ReferenceResponse(
         @Schema(description = "Зоны ресторанов") List<Item> zones,
         @Schema(description = "Роли пользователей") List<Item> roles,
         @Schema(description = "Статусы бронирований") List<Item> statuses) {
-
     @Schema(description = "Элемент справочника")
     public record Item(@Schema(example = "FLOOR_1") String code, @Schema(example = "Зал, 1 этаж") String title) {
     }

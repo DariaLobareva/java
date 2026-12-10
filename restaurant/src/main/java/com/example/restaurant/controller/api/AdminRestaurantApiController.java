@@ -29,7 +29,6 @@ import org.springframework.web.bind.annotation.*;
 @ApiResponse(responseCode = "403", description = "Нужна роль ADMIN",
         content = @Content(schema = @Schema(implementation = ApiError.class)))
 public class AdminRestaurantApiController {
-
     private final RestaurantService restaurantService;
 
     @PostMapping

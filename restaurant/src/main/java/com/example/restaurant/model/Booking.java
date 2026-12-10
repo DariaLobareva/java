@@ -15,7 +15,6 @@ import java.time.LocalTime;
 @Setter
 @NoArgsConstructor
 public class Booking {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

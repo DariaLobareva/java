@@ -10,10 +10,8 @@
     <h1 class="auth-card__title">Регистрация</h1>
     <div class="flag flag--center"><span></span><span></span><span></span></div>
 
-    <!-- th:object связывает форму с объектом RegistrationForm из контроллера -->
     <form th:action="@{/register}" th:object="${form}" method="post" class="form" novalidate>
 
-      <!-- Общие ошибки (например, логин уже занят) -->
       <div class="alert alert--error" th:if="${#fields.hasGlobalErrors()}">
         <p th:each="err : ${#fields.globalErrors()}" th:text="${err}">Ошибка</p>
       </div>

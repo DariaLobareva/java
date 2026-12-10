@@ -8,7 +8,6 @@ import lombok.Data;
 
 @Data
 public class ReviewForm {
-
     @NotNull
     private Long bookingId;
 

@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class OpenApiConfigTest {
-
     @Test
     void describesProjectAndBasicAuth() {
         OpenAPI api = new OpenApiConfig().restaurantOpenApi("1.2.3");

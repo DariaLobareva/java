@@ -20,7 +20,6 @@
 
             <div class="field">
                 <span class="field__label">Оценка *</span>
-                <!-- Звёзды: радиокнопки 5…1, CSS подсвечивает выбранную и все левее -->
                 <div class="stars">
                     <th:block th:each="i : ${#numbers.sequence(5, 1)}">
                         <input type="radio" th:id="'star' + ${i}" name="rating" th:value="${i}"

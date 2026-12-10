@@ -19,11 +19,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequiredArgsConstructor
 public class AuthController {
-
     private final UserService userService;
     private final RestaurantService restaurantService;
 
-    /** Главная страница франшизы: информация о сети и выбор ресторана */
     @GetMapping("/")
     public String home(Model model) {
         model.addAttribute("restaurants", restaurantService.findAll(null, "name", "asc"));
@@ -45,7 +43,6 @@ public class AuthController {
     public String register(@Valid @ModelAttribute("form") RegistrationForm form,
                            BindingResult result,
                            RedirectAttributes redirect) {
-        // пароли должны совпадать
         if (form.getPassword() != null && !form.getPassword().equals(form.getConfirmPassword())) {
             result.rejectValue("confirmPassword", "mismatch", "Пароли не совпадают");
         }

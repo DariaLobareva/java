@@ -2,13 +2,7 @@
 <html lang="ru"
       xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<!--
-    Общие части всех страниц. Подключаются так:
-    <head th:replace="~{fragments :: head('Название страницы')}"></head>
-    <header th:replace="~{fragments :: header(true)}"></header>
--->
 
-<!-- ===================== <head>: шрифты, стили, заголовок вкладки ===================== -->
 <head th:fragment="head(title)">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,9 +15,6 @@
 
 <body>
 
-<!-- ===================== ШАПКА =====================
-     solid = true  — светлая шапка (внутренние страницы)
-     solid = false — прозрачная поверх фото (главная) -->
 <header th:fragment="header(solid)" class="header" id="header"
         th:classappend="${solid} ? 'header--solid'">
   <div class="container header__inner">
@@ -37,13 +28,11 @@
       <a th:href="@{/#about}" class="nav__link">О нас</a>
       <a th:href="@{/about}" class="nav__link">Об авторе</a>
 
-      <!-- Для гостей без входа -->
       <div class="nav__auth" sec:authorize="isAnonymous()">
         <a th:href="@{/login}" class="nav__link">Войти</a>
         <a th:href="@{/register}" class="btn btn--small">Регистрация</a>
       </div>
 
-      <!-- Для вошедших пользователей -->
       <div class="nav__auth" sec:authorize="isAuthenticated()">
         <a th:href="@{/bookings/my}" class="nav__link">Мои брони</a>
         <a th:href="@{/admin/bookings}" class="nav__link"
@@ -63,14 +52,12 @@
   </div>
 </header>
 
-<!-- ===================== СООБЩЕНИЯ (успех / ошибка / информация) ===================== -->
 <div th:fragment="flash">
   <div class="alert alert--success" th:if="${success}" th:text="${success}">Успешно</div>
   <div class="alert alert--error" th:if="${error}" th:text="${error}">Ошибка</div>
   <div class="alert alert--info" th:if="${info}" th:text="${info}">Информация</div>
 </div>
 
-<!-- ===================== МЕНЮ АДМИН-ПАНЕЛИ ===================== -->
 <nav th:fragment="adminNav(active)" class="admin-nav">
   <a th:href="@{/admin/bookings}" class="admin-nav__link"
      th:classappend="${active == 'bookings'} ? 'admin-nav__link--active'">📋 Бронирования</a>
@@ -82,7 +69,6 @@
      th:classappend="${active == 'statistics'} ? 'admin-nav__link--active'">📊 Статистика</a>
 </nav>
 
-<!-- ===================== ПОДВАЛ ===================== -->
 <footer th:fragment="footer" class="footer">
   <div class="container footer__inner">
     <div>
@@ -104,7 +90,6 @@
   <p class="footer__copy">© 2026 Вкус Италии · Курсовая работа</p>
 </footer>
 
-<!-- ===================== ОКНО ФОТО + СКРИПТ ===================== -->
 <div th:fragment="scripts">
   <div class="lightbox" id="lightbox">
     <button class="lightbox__close" type="button" aria-label="Закрыть">×</button>

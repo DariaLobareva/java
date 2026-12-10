@@ -7,12 +7,10 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-/** Статистика — только администратор */
 @Slf4j
 @Controller
 @RequiredArgsConstructor
 public class StatisticsController {
-
     private final StatisticsService statisticsService;
 
     @GetMapping("/statistics")

@@ -13,7 +13,6 @@
       <h1 class="page-title">Статистика</h1>
     </div>
 
-    <!-- ===== Главные цифры ===== -->
     <div class="stat-cards">
       <div class="stat-card">
         <span class="stat-card__label">Пользователей в системе</span>
@@ -29,7 +28,6 @@
       </div>
     </div>
 
-    <!-- ===== Диаграммы ===== -->
     <div class="charts">
       <div class="panel">
         <h2 class="panel__title">Бронирования по ресторанам</h2>
@@ -62,10 +60,8 @@
 <footer th:replace="~{fragments :: footer}"></footer>
 <div th:replace="~{fragments :: scripts}"></div>
 
-<!-- Библиотека диаграмм Chart.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
-<!-- th:inline="javascript" — Thymeleaf вставляет данные из контроллера прямо в JS -->
 <script th:inline="javascript">
   const byRestaurant = /*[[${byRestaurant}]]*/ {};
   const byStatus = /*[[${byStatus}]]*/ {};

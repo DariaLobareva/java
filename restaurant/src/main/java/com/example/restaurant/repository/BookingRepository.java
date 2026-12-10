@@ -11,7 +11,6 @@ import java.time.LocalTime;
 import java.util.List;
 
 public interface BookingRepository extends JpaRepository<Booking, Long> {
-
     List<Booking> findByUserIdOrderByBookingDateDescStartTimeDesc(Long userId);
 
     List<Booking> findByTableRestaurantIdOrderByBookingDateDescStartTimeDesc(Long restaurantId);

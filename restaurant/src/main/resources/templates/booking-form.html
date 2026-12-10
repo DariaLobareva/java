@@ -18,11 +18,9 @@
 
         <div th:replace="~{fragments :: flash}"></div>
 
-        <!-- ===== Шаг 1: зона, дата, время, гости ===== -->
         <div class="panel">
             <h2 class="panel__title"><span class="step">1</span> Когда и где хотите сидеть?</h2>
 
-            <!-- GET-форма: параметры попадут в адрес, контроллер найдёт свободные столики -->
             <form th:action="@{/bookings/new}" method="get" class="form">
                 <input type="hidden" name="restaurantId" th:value="${restaurant.id}">
 
@@ -62,12 +60,10 @@
             </form>
         </div>
 
-        <!-- ===== Шаг 2: выбор столика ===== -->
         <div class="panel" th:if="${searched != null and !#lists.isEmpty(availableTables)}">
             <h2 class="panel__title"><span class="step">2</span> Выберите столик</h2>
 
             <form th:action="@{/bookings}" th:object="${form}" method="post" class="form">
-                <!-- Данные из шага 1 передаём скрыто -->
                 <input type="hidden" name="restaurantId" th:value="${restaurant.id}">
                 <input type="hidden" name="zone" th:value="${zone}">
                 <input type="hidden" th:field="*{bookingDate}">

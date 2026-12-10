@@ -38,7 +38,6 @@ import java.util.List;
 @SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME)
 @Tag(name = "Рестораны", description = "Справочная информация о ресторанах сети, столики и отзывы. Нужен вход.")
 public class RestaurantApiController {
-
     private final RestaurantService restaurantService;
     private final TableService tableService;
     private final ReviewService reviewService;

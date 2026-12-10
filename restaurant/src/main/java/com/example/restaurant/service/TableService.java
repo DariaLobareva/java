@@ -22,12 +22,10 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class TableService {
-
     private final RestaurantTableRepository tableRepository;
     private final BookingRepository bookingRepository;
     private final RestaurantRepository restaurantRepository;
 
-    /** Максимум гостей в одной заявке (как в форме бронирования) */
     public static final int MAX_GUESTS = 20;
 
     public List<RestaurantTable> findByRestaurant(Long restaurantId) {
@@ -39,16 +37,10 @@ public class TableService {
                 .orElseThrow(() -> new NotFoundException("Столик с id " + id + " не найден"));
     }
 
-    /** Зоны, которые есть в ресторане (например, 1 этаж и 2 этаж) */
     public List<Zone> findZones(Long restaurantId) {
         return tableRepository.findZonesByRestaurantId(restaurantId).stream().sorted().toList();
     }
 
-    /**
-     * Свободные столики на выбранные дату и время для нужного числа гостей.
-     * Если зона не выбрана (zone == null), ищем во всех зонах.
-     * Время проверяется сразу при поиске: не в прошлом и внутри часов работы ресторана.
-     */
     public List<RestaurantTable> findAvailable(Long restaurantId, Zone zone, LocalDate date,
                                                LocalTime start, LocalTime end, int guests) {
         if (!start.isBefore(end)) {
@@ -91,7 +83,6 @@ public class TableService {
         }
         boolean isNew = table.getId() == null;
         Long restaurantId = table.getRestaurant().getId();
-        // номер столика уникален в пределах ресторана — и при создании, и при редактировании
         boolean duplicate = isNew
                 ? tableRepository.existsByRestaurantIdAndNumber(restaurantId, table.getNumber())
                 : tableRepository.existsByRestaurantIdAndNumberAndIdNot(restaurantId, table.getNumber(), table.getId());

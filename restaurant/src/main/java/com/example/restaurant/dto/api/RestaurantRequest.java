@@ -46,8 +46,6 @@ public record RestaurantRequest(
         @Schema(description = "Адрес фотографии меню", example = "/images/menu1.jpg")
         @Size(max = 255, message = "Адрес фотографии меню не должен быть длиннее 255 символов")
         String menuImageUrl) {
-
-    /** Переносит данные запроса в сущность (новую или уже существующую) */
     public Restaurant applyTo(Restaurant r) {
         r.setName(name.trim());
         r.setTheme(theme);

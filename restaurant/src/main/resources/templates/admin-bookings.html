@@ -15,7 +15,6 @@
 
     <div th:replace="~{fragments :: flash}"></div>
 
-    <!-- ===== Фильтры и поиск ===== -->
     <form th:action="@{/admin/bookings}" method="get" class="filters">
       <select name="restaurantId" class="input">
         <option value="">Все рестораны</option>
@@ -38,7 +37,6 @@
     <p class="muted small" th:unless="${#lists.isEmpty(bookings)}"
        th:text="'Найдено бронирований: ' + ${#lists.size(bookings)}">Найдено: 5</p>
 
-    <!-- ===== Таблица ===== -->
     <div class="table-wrap" th:unless="${#lists.isEmpty(bookings)}">
       <table class="table table--compact">
         <thead>
@@ -100,7 +98,6 @@
             <p class="small muted" th:if="${b.rejectReason}" th:text="${b.rejectReason}">Причина</p>
           </td>
           <td class="table__actions">
-            <!-- Новая бронь: подтвердить или отклонить с причиной -->
             <th:block th:if="${b.status.name() == 'NEW'}">
               <form th:action="@{/admin/bookings/{id}/confirm(id=${b.id})}" method="post">
                 <button type="submit" class="btn btn--small">Подтвердить</button>
@@ -110,7 +107,6 @@
                 <button type="submit" class="btn btn--small btn--danger">Отклонить</button>
               </form>
             </th:block>
-            <!-- Подтверждённая бронь: отметить, что гость пришёл -->
             <form th:if="${b.status.name() == 'CONFIRMED'}"
                   th:action="@{/admin/bookings/{id}/complete(id=${b.id})}" method="post">
               <button type="submit" class="btn btn--small btn--outline">Визит завершён</button>

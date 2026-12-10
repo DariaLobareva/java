@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.RestController;
 @SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME)
 @Tag(name = "Справочники", description = "Зоны, роли и статусы для выпадающих списков")
 public class ReferenceApiController {
-
     @GetMapping("/api/reference")
     @Operation(summary = "Справочники")
     public ReferenceResponse reference() {

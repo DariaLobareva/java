@@ -27,7 +27,6 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class TableServiceTest {
-
     @Mock
     private RestaurantTableRepository tableRepository;
     @Mock
@@ -99,7 +98,6 @@ class TableServiceTest {
     @Test
     void findAvailableRejectsTimeOutsideOpeningHours() {
         when(restaurantRepository.findById(1L)).thenReturn(Optional.of(restaurant));
-        // ресторан работает с 10:00 до 23:00
         assertThatThrownBy(() -> tableService.findAvailable(1L, null, date,
                 LocalTime.of(1, 0), LocalTime.of(2, 0), 2))
                 .isInstanceOf(BookingException.class).hasMessageContaining("Ресторан работает с 10:00 до 23:00");

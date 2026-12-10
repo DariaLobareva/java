@@ -17,7 +17,6 @@
 
     <div class="panel">
       <form th:action="@{/admin/restaurants/save}" th:object="${restaurant}" method="post" class="form">
-        <!-- id пустой — создаём новый, заполнен — изменяем существующий -->
         <input type="hidden" th:field="*{id}">
 
         <div class="form__grid">

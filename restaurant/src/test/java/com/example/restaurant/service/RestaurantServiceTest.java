@@ -23,7 +23,6 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class RestaurantServiceTest {
-
     @Mock
     private RestaurantRepository restaurantRepository;
     @Mock

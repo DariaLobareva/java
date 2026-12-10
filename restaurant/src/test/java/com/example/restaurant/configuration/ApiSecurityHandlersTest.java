@@ -10,7 +10,6 @@ import tools.jackson.databind.json.JsonMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class ApiSecurityHandlersTest {
-
     private final ApiSecurityHandlers handlers = new ApiSecurityHandlers(JsonMapper.builder().build());
 
     @Test

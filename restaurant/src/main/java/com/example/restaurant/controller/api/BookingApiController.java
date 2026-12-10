@@ -41,7 +41,6 @@ import java.util.List;
 @ApiResponse(responseCode = "401", description = "Нужна авторизация",
         content = @Content(schema = @Schema(implementation = ApiError.class)))
 public class BookingApiController {
-
     private final BookingService bookingService;
     private final UserService userService;
 

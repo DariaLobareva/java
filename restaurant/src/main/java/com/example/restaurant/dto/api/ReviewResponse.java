@@ -15,7 +15,6 @@ public record ReviewResponse(
         @Schema(description = "Оценка", example = "5") Integer rating,
         @Schema(description = "Текст") String text,
         @Schema(description = "Когда оставлен") LocalDateTime createdAt) {
-
     public static ReviewResponse from(Review r) {
         var booking = r.getBooking();
         return new ReviewResponse(r.getId(), booking.getId(), booking.getUser().getFullName(),

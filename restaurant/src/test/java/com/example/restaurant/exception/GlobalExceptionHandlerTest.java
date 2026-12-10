@@ -19,7 +19,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @ExtendWith(OutputCaptureExtension.class)
 class GlobalExceptionHandlerTest {
-
     private final GlobalExceptionHandler handler = new GlobalExceptionHandler();
     private final MockHttpServletRequest request = new MockHttpServletRequest("GET", "/restaurants/5");
     private final MockHttpServletResponse response = new MockHttpServletResponse();
@@ -98,7 +97,6 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void noResourceExceptionTypeExists() {
-        // проверяем, что тип исключения из сигнатуры обработчика доступен (Spring 7)
         assertThat(new NoResourceFoundException(HttpMethod.GET, "/x", "x")).isNotNull();
     }
 }

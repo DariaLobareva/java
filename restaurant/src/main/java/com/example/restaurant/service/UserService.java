@@ -19,7 +19,6 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class UserService {
-
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
@@ -61,7 +60,6 @@ public class UserService {
         return userRepository.findByFullNameContainingIgnoreCase(search);
     }
 
-    /** Поиск по части ФИО и фильтр по роли; результат отсортирован по ФИО */
     public List<User> search(String search, Role role) {
         return findAll(search).stream()
                 .filter(u -> role == null || u.getRole() == role)

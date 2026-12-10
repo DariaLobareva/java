@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class LogMaskerTest {
-
     @Test
     void masksPhone() {
         assertThat(LogMasker.phone("+7 (999) 123-45-67")).isEqualTo("***67");

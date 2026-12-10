@@ -15,7 +15,6 @@
 
     <div th:replace="~{fragments :: flash}"></div>
 
-    <!-- Поиск и фильтр по роли -->
     <form th:action="@{/admin/users}" method="get" class="filters">
       <input type="text" name="search" class="input" th:value="${search}" placeholder="Поиск по ФИО">
       <select name="role" class="input">
@@ -48,7 +47,6 @@
           <td th:text="${u.email} ?: '—'">—</td>
           <td th:text="${#temporals.format(u.createdAt, 'dd.MM.yyyy')}">01.11.2026</td>
           <td>
-            <!-- Смена роли: выбрать роль и нажать «Сохранить» -->
             <form th:action="@{/admin/users/{id}/role(id=${u.id})}" method="post" class="inline-form">
               <select name="role" class="input input--small">
                 <option th:each="r : ${roles}" th:value="${r}" th:text="${r.title}"

@@ -14,13 +14,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.security.Principal;
 import java.util.List;
 
-/** Управление пользователями и ролями — только администратор */
 @Slf4j
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/admin/users")
 public class AdminController {
-
     private final UserService userService;
 
     @GetMapping

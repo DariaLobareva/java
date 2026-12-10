@@ -8,7 +8,6 @@
 
 <main class="page-main">
   <div class="container">
-    <!-- меню админ-панели видно только администратору -->
     <th:block sec:authorize="hasRole('ADMIN')">
       <nav th:replace="~{fragments :: adminNav('restaurants')}"></nav>
     </th:block>
@@ -23,7 +22,6 @@
 
     <div th:replace="~{fragments :: flash}"></div>
 
-    <!-- Поиск -->
     <form th:action="@{/restaurants}" method="get" class="filters">
       <input type="text" name="search" class="input" th:value="${search}"
              placeholder="Поиск по названию, городу или тематике">
@@ -38,7 +36,6 @@
         <thead>
         <tr>
           <th>Фото</th>
-          <!-- Нажатие на заголовок меняет сортировку: по возрастанию ↔ по убыванию -->
           <th>
             <a class="sort-link"
                th:href="@{/restaurants(search=${search}, sort='name', dir=${sort == 'name' and dir == 'asc'} ? 'desc' : 'asc')}">

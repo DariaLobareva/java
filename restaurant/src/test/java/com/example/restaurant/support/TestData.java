@@ -6,9 +6,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
-/** Готовые объекты для тестов: полностью заполнены, чтобы шаблоны и DTO не падали на null */
 public final class TestData {
-
     private TestData() {
     }
 
@@ -68,7 +66,6 @@ public final class TestData {
         return table(10L, restaurant(), 1, 4, Zone.FLOOR_1);
     }
 
-    /** Дата в будущем, чтобы проверки «не в прошлом» проходили */
     public static LocalDate futureDate() {
         return LocalDate.now().plusDays(7);
     }

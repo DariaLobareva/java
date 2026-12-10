@@ -22,7 +22,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest({AuthApiController.class, ProfileApiController.class, ReferenceApiController.class})
 @Import(MvcTestConfig.class)
 class AuthProfileReferenceApiControllerTest {
-
     private static final String REGISTRATION = """
             {"login":"ivanov","password":"secret1","confirmPassword":"%s",
              "fullName":"  Иванов Иван ","phone":"+7 999 123-45-67","email":"ivanov@mail.ru"}""";

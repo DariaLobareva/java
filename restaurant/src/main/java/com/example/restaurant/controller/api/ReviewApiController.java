@@ -25,7 +25,6 @@ import java.security.Principal;
 @SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME)
 @Tag(name = "Отзывы", description = "Отзыв гостя о завершённом визите")
 public class ReviewApiController {
-
     private final ReviewService reviewService;
     private final UserService userService;
 

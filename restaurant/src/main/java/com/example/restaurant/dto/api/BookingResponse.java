@@ -28,7 +28,6 @@ public record BookingResponse(
         @Schema(description = "Когда создана") LocalDateTime createdAt,
         @Schema(description = "Когда обработана администратором") LocalDateTime processedAt,
         @Schema(description = "Причина отказа (для отклонённых)") String rejectReason) {
-
     public static BookingResponse from(Booking b) {
         var table = b.getTable();
         var restaurant = table.getRestaurant();

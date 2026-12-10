@@ -19,7 +19,6 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class BookingService {
-
     private final BookingRepository bookingRepository;
     private final TableService tableService;
 
@@ -29,24 +28,20 @@ public class BookingService {
         RestaurantTable table = tableService.findById(tableId);
         Restaurant restaurant = table.getRestaurant();
 
-        // 1. Дата и время не в прошлом
         if (date == null || start == null || end == null) {
             throw new BookingException("Укажите дату и время бронирования");
         }
         if (LocalDateTime.of(date, start).isBefore(LocalDateTime.now())) {
             throw new BookingException("Нельзя забронировать столик на прошедшее время");
         }
-        // 2. Время окончания позже начала
         if (!start.isBefore(end)) {
             throw new BookingException("Время окончания должно быть позже времени начала");
         }
-        // 3. В часы работы ресторана
         if (restaurant.getOpenTime() != null && restaurant.getCloseTime() != null
                 && (start.isBefore(restaurant.getOpenTime()) || end.isAfter(restaurant.getCloseTime()))) {
             throw new BookingException("Ресторан работает с " + restaurant.getOpenTime()
                     + " до " + restaurant.getCloseTime());
         }
-        // 4. Столик доступен и вмещает гостей
         if (!table.getActive()) {
             throw new BookingException("Этот столик сейчас недоступен для бронирования");
         }
@@ -56,7 +51,6 @@ public class BookingService {
         if (guests > table.getSeats()) {
             throw new BookingException("За столиком только " + table.getSeats() + " мест");
         }
-        // 5. Столик не занят на это время
         if (bookingRepository.existsOverlap(tableId, date, start, end)) {
             throw new BookingException("Столик уже занят на это время, выберите другое");
         }
@@ -93,7 +87,6 @@ public class BookingService {
         return bookingRepository.findAll();
     }
 
-    /** Брони пользователя, при необходимости только в указанном статусе */
     public List<Booking> findByUser(Long userId, BookingStatus status) {
         List<Booking> bookings = findByUser(userId);
         if (status == null) {
@@ -102,10 +95,6 @@ public class BookingService {
         return bookings.stream().filter(b -> b.getStatus() == status).toList();
     }
 
-    /**
-     * Поиск броней для администратора: фильтры по ресторану, статусу, дате, гостю
-     * (ФИО или логин) и сортировка: date (по умолчанию), guests, created, guest, restaurant.
-     */
     public List<Booking> search(Long restaurantId, BookingStatus status, LocalDate date,
                                 String guest, String sort, String dir) {
         List<Booking> bookings = (restaurantId == null) ? findAll() : findByRestaurant(restaurantId);

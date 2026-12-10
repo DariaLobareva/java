@@ -21,15 +21,10 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Ошибки REST API (пакет controller.api) в формате JSON (ApiError).
- * Стоит раньше GlobalExceptionHandler, который обслуживает HTML-страницы сайта.
- */
 @Slf4j
 @RestControllerAdvice(basePackages = "com.example.restaurant.controller.api")
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class ApiExceptionHandler {
-
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<ApiError> notFound(NotFoundException ex, HttpServletRequest request) {
         log.warn("API 404 на {}: {}", request.getRequestURI(), ex.getMessage());
@@ -42,14 +37,12 @@ public class ApiExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, "Некорректные данные", ex.getMessage(), request);
     }
 
-    /** Конфликт с данными в БД: дубликат или удаление объекта, на который есть ссылки */
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<ApiError> conflict(ConflictException ex, HttpServletRequest request) {
         log.warn("API 409 на {}: {}", request.getRequestURI(), ex.getMessage());
         return build(HttpStatus.CONFLICT, "Конфликт данных", ex.getMessage(), request);
     }
 
-    /** Нарушение ограничения БД, которое не поймали проверки в сервисах */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiError> integrity(DataIntegrityViolationException ex, HttpServletRequest request) {
         log.warn("API 409 на {}: нарушено ограничение БД", request.getRequestURI());
@@ -57,7 +50,6 @@ public class ApiExceptionHandler {
                 "Операция нарушает целостность данных: объект связан с другими записями", request);
     }
 
-    /** Ошибки валидации тела запроса (@Valid) */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiError> validation(MethodArgumentNotValidException ex, HttpServletRequest request) {
         Map<String, String> fields = new LinkedHashMap<>();
@@ -70,7 +62,6 @@ public class ApiExceptionHandler {
         return ResponseEntity.badRequest().body(body);
     }
 
-    /** Неверный тип параметра, отсутствующий параметр или нечитаемый JSON */
     @ExceptionHandler({MethodArgumentTypeMismatchException.class, MissingServletRequestParameterException.class,
             HttpMessageNotReadableException.class})
     public ResponseEntity<ApiError> malformed(Exception ex, HttpServletRequest request) {

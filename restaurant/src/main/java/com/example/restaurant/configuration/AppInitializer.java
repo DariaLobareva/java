@@ -10,15 +10,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Создаёт стартовые учётные записи admin и guest, если их ещё нет.
- * Рестораны и столики создаются миграцией Flyway (V2__seed_data.sql).
- * Пароли не хранятся в SQL: они хешируются BCrypt при старте приложения.
- */
 @Slf4j
 @Component
 public class AppInitializer implements CommandLineRunner {
-
     static final String ADMIN_LOGIN = "admin";
     static final String GUEST_LOGIN = "guest";
 

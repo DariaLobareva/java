@@ -9,7 +9,6 @@ import java.time.LocalTime;
 
 @Data
 public class BookingForm {
-
     @NotNull(message = "Выберите столик")
     private Long tableId;
 

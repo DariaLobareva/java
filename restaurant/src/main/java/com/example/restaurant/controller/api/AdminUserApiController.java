@@ -35,7 +35,6 @@ import java.util.List;
 @ApiResponse(responseCode = "403", description = "Нужна роль ADMIN",
         content = @Content(schema = @Schema(implementation = ApiError.class)))
 public class AdminUserApiController {
-
     private final UserService userService;
 
     @GetMapping

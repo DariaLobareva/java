@@ -10,7 +10,6 @@
     <div class="container">
         <div th:replace="~{fragments :: flash}"></div>
 
-        <!-- ===== Информация о ресторане ===== -->
         <section class="details">
             <div class="details__image">
                 <img th:src="${restaurant.imageUrl != null} ? @{${restaurant.imageUrl}} : @{/images/interior.jpg}"
@@ -46,7 +45,6 @@
                     <a th:href="@{/register}" class="link">зарегистрироваться</a>.
                 </p>
 
-                <!-- Кнопки администратора -->
                 <div class="admin-actions" sec:authorize="hasRole('ADMIN')">
                     <a th:href="@{/admin/restaurants/{id}/edit(id=${restaurant.id})}" class="btn btn--small btn--outline">✏️ Изменить</a>
                     <a th:href="@{/admin/restaurants/{id}/tables(id=${restaurant.id})}" class="btn btn--small btn--outline">🪑 Столики</a>
@@ -54,7 +52,6 @@
             </div>
         </section>
 
-        <!-- ===== Меню (фото) ===== -->
         <section class="block" id="menu" th:if="${restaurant.menuImageUrl}">
             <h2 class="block__title">Меню</h2>
             <p class="muted">Нажмите на меню, чтобы открыть его крупно</p>
@@ -64,7 +61,6 @@
             </div>
         </section>
 
-        <!-- ===== Зоны и столики ===== -->
         <section class="block">
             <h2 class="block__title">Зоны и столики</h2>
             <div class="zone-grid">
@@ -82,7 +78,6 @@
             <p class="muted" th:if="${#lists.isEmpty(zones)}">Столики пока не добавлены</p>
         </section>
 
-        <!-- ===== Отзывы ===== -->
         <section class="block">
             <h2 class="block__title">Отзывы гостей</h2>
             <div class="reviews">

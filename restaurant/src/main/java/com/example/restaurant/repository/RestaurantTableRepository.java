@@ -9,7 +9,6 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 public interface RestaurantTableRepository extends JpaRepository<RestaurantTable, Long> {
-
     List<RestaurantTable> findByRestaurantIdOrderByNumber(Long restaurantId);
 
     List<RestaurantTable> findByRestaurantIdAndActiveTrueAndSeatsGreaterThanEqualOrderByNumber(
@@ -22,7 +21,6 @@ public interface RestaurantTableRepository extends JpaRepository<RestaurantTable
 
     boolean existsByRestaurantIdAndNumberAndIdNot(Long restaurantId, Integer number, Long id);
 
-    /** Какие зоны есть в ресторане */
     @Query("SELECT DISTINCT t.zone FROM RestaurantTable t WHERE t.restaurant.id = :restaurantId")
     List<Zone> findZonesByRestaurantId(@Param("restaurantId") Long restaurantId);
 }
