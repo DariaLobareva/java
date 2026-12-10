@@ -76,7 +76,8 @@ public class BookingController {
             fillBookingPage(restaurantId, zone, form, model);
             return "booking-form";
         }
-        redirect.addFlashAttribute("success", "Заявка на бронирование отправлена. Ожидайте подтверждения.");
+        redirect.addFlashAttribute("success", "Заявка на бронирование отправлена. " +
+                "Ожидайте подтверждения.");
         return "redirect:/bookings/my";
     }
 
