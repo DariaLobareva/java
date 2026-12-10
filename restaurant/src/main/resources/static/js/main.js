@@ -114,7 +114,51 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // ---------- 7. Сообщения об успехе исчезают через 5 секунд ----------
+    // ---------- 7. Время бронирования: в часы работы, «до» позже «с» ----------
+    // Границы min/max (часы работы ресторана) задаёт шаблон, сервер проверяет их ещё раз
+    const startInput = document.getElementById('start');
+    const endInput = document.getElementById('end');
+
+    if (startInput && endInput && startInput.type === 'time') {
+        const toMinutes = (value) => {
+            const [h, m] = value.split(':').map(Number);
+            return h * 60 + m;
+        };
+        const toTime = (minutes) => pad(Math.floor(minutes / 60)) + ':' + pad(minutes % 60);
+
+        const checkTimes = () => {
+            startInput.setCustomValidity('');
+            endInput.setCustomValidity('');
+            const hours = startInput.min && startInput.max
+                ? 'Ресторан работает с ' + startInput.min + ' до ' + startInput.max : '';
+            if (startInput.value && hours && (startInput.value < startInput.min || startInput.value >= startInput.max)) {
+                startInput.setCustomValidity(hours);
+            }
+            if (endInput.value && hours && (endInput.value <= endInput.min || endInput.value > endInput.max)) {
+                endInput.setCustomValidity(hours);
+            } else if (startInput.value && endInput.value && endInput.value <= startInput.value) {
+                endInput.setCustomValidity('Время окончания должно быть позже времени начала');
+            }
+        };
+
+        // выбрали начало — «до» по умолчанию на 2 часа позже, но не позже закрытия
+        startInput.addEventListener('change', () => {
+            if (startInput.value && (!endInput.value || endInput.value <= startInput.value)) {
+                let end = toMinutes(startInput.value) + 120;
+                if (endInput.max) {
+                    end = Math.min(end, toMinutes(endInput.max));
+                }
+                endInput.value = toTime(end);
+            }
+            checkTimes();
+        });
+        endInput.addEventListener('change', checkTimes);
+        endInput.addEventListener('input', checkTimes);
+        startInput.addEventListener('input', checkTimes);
+        checkTimes();
+    }
+
+    // ---------- 8. Сообщения об успехе исчезают через 5 секунд ----------
     document.querySelectorAll('.alert--success').forEach(alert => {
         setTimeout(() => {
             alert.style.transition = 'opacity 0.5s';

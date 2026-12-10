@@ -43,11 +43,13 @@
                     <div class="field">
                         <label for="start" class="field__label">Время с *</label>
                         <input type="time" id="start" name="start" class="input" required step="1800"
+                               th:min="${restaurant.openTime}" th:max="${restaurant.closeTime}"
                                th:value="${form.startTime}">
                     </div>
                     <div class="field">
                         <label for="end" class="field__label">Время до *</label>
                         <input type="time" id="end" name="end" class="input" required step="1800"
+                               th:min="${restaurant.openTime}" th:max="${restaurant.closeTime}"
                                th:value="${form.endTime}">
                     </div>
                     <div class="field">
