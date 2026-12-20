@@ -29,6 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.LocalDate;
 import java.util.List;
 
+// api для админа: обработка броней и статистика
 @Slf4j
 @RestController
 @RequiredArgsConstructor

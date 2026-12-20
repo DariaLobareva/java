@@ -7,6 +7,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+// пользователь системы
 @Entity
 @Table(name = "users")
 @Getter
@@ -20,6 +21,7 @@ public class User {
     @Column(nullable = false, unique = true, length = 50)
     private String login;
 
+    // тут хранится не сам пароль, а его хеш bcrypt
     @Column(nullable = false)
     private String password;
 
@@ -32,6 +34,7 @@ public class User {
     @Column(length = 100)
     private String email;
 
+    // при регистрации все получают роль GUEST
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private Role role = Role.GUEST;

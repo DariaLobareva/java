@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import java.util.Map;
 
+// единый формат ошибки в api
 @Schema(description = "Описание ошибки REST API")
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 public record ApiError(

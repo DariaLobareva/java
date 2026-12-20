@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalTime;
 
+// данные ресторана от админа
 @Schema(description = "Данные ресторана для добавления или изменения")
 public record RestaurantRequest(
         @Schema(description = "Название", example = "Мама в Риме")

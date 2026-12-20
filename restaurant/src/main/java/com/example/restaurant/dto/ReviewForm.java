@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
+// данные формы отзыва
 @Data
 public class ReviewForm {
     @NotNull

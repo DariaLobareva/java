@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+// изменение своих данных в профиле
 @Schema(description = "Изменение личных данных")
 public record ProfileRequest(
         @Schema(description = "ФИО", example = "Иванов Иван Иванович")

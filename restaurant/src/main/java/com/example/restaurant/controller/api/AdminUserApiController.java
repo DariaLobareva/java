@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.*;
 import java.security.Principal;
 import java.util.List;
 
+// api для админа: пользователи и роли
 @Slf4j
 @RestController
 @RequiredArgsConstructor

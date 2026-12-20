@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+// данные для регистрации через api
 @Schema(description = "Регистрация нового пользователя (роль — «Пользователь»)")
 public record RegistrationRequest(
         @Schema(description = "Логин: латиница, цифры и _", example = "ivanov")

@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+// главная страница, вход и регистрация
 @Slf4j
 @Controller
 @RequiredArgsConstructor
@@ -39,6 +40,7 @@ public class AuthController {
         return "register";
     }
 
+    // аннотация @Valid проверяет поля формы, ошибки попадают в result
     @PostMapping("/register")
     public String register(@Valid @ModelAttribute("form") RegistrationForm form,
                            BindingResult result,
@@ -59,6 +61,7 @@ public class AuthController {
             return "register";
         }
         redirect.addFlashAttribute("success", "Регистрация прошла успешно. Войдите в систему.");
+        // после post делаем редирект, чтобы при обновлении страницы форма не отправилась ещё раз
         return "redirect:/login";
     }
 }

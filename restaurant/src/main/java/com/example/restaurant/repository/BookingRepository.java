@@ -10,6 +10,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
+// работа с таблицей броней, простые запросы spring строит сам по имени метода
 public interface BookingRepository extends JpaRepository<Booking, Long> {
     List<Booking> findByUserIdOrderByBookingDateDescStartTimeDesc(Long userId);
 
@@ -19,6 +20,8 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     long countByStatus(BookingStatus status);
 
+    // проверка, занят ли столик: брони пересекаются, если старая начинается раньше конца новой
+    // и заканчивается позже её начала, считаем только новые и подтверждённые брони
     @Query("""
             SELECT COUNT(b) > 0 FROM Booking b
             WHERE b.table.id = :tableId

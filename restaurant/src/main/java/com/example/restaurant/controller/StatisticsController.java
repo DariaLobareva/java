@@ -7,6 +7,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+// страница статистики для админа
 @Slf4j
 @Controller
 @RequiredArgsConstructor

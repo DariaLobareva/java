@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
+// бронь столика, одна строка в таблице bookings
 @Entity
 @Table(name = "bookings")
 @Getter
@@ -19,10 +20,12 @@ public class Booking {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // кто забронировал
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    // какой столик, ресторан узнаём через него
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "table_id", nullable = false)
     private RestaurantTable table;
@@ -42,6 +45,7 @@ public class Booking {
     @Column(length = 255)
     private String comment;
 
+    // новая бронь всегда в статусе NEW, дальше её обрабатывает админ
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private BookingStatus status = BookingStatus.NEW;
@@ -49,6 +53,7 @@ public class Booking {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    // когда админ подтвердил или отклонил бронь, нужно для статистики
     @Column(name = "processed_at")
     private LocalDateTime processedAt;
 

@@ -18,6 +18,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 
+// логика столиков и поиск свободных
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -26,6 +27,7 @@ public class TableService {
     private final BookingRepository bookingRepository;
     private final RestaurantRepository restaurantRepository;
 
+    // больше 20 гостей в одной заявке не принимаем
     public static final int MAX_GUESTS = 20;
 
     public List<RestaurantTable> findByRestaurant(Long restaurantId) {
@@ -41,6 +43,7 @@ public class TableService {
         return tableRepository.findZonesByRestaurantId(restaurantId).stream().sorted().toList();
     }
 
+    // поиск свободных столиков, первый шаг бронирования
     public List<RestaurantTable> findAvailable(Long restaurantId, Zone zone, LocalDate date,
                                                LocalTime start, LocalTime end, int guests) {
         if (!start.isBefore(end)) {
@@ -55,6 +58,7 @@ public class TableService {
         if (LocalDateTime.of(date, start).isBefore(LocalDateTime.now())) {
             throw new BookingException("Нельзя забронировать столик на прошедшее время");
         }
+        // часы работы проверяем уже здесь, чтобы ошибка была видна сразу при поиске
         Restaurant restaurant = restaurantRepository.findById(restaurantId)
                 .orElseThrow(() -> new NotFoundException("Ресторан с id " + restaurantId + " не найден"));
         if (restaurant.getOpenTime() != null && restaurant.getCloseTime() != null
@@ -68,6 +72,7 @@ public class TableService {
                 : tableRepository.findByRestaurantIdAndZoneAndActiveTrueAndSeatsGreaterThanEqualOrderByNumber(
                 restaurantId, zone, guests);
 
+        // оставляем только столики, у которых нет пересечения с другими бронями
         return tables.stream()
                 .filter(t -> !bookingRepository.existsOverlap(t.getId(), date, start, end))
                 .toList();
@@ -83,6 +88,7 @@ public class TableService {
         }
         boolean isNew = table.getId() == null;
         Long restaurantId = table.getRestaurant().getId();
+        // номер столика должен быть уникальным внутри ресторана
         boolean duplicate = isNew
                 ? tableRepository.existsByRestaurantIdAndNumber(restaurantId, table.getNumber())
                 : tableRepository.existsByRestaurantIdAndNumberAndIdNot(restaurantId, table.getNumber(), table.getId());
@@ -100,6 +106,7 @@ public class TableService {
     public void delete(Long id) {
         RestaurantTable table = findById(id);
         tableRepository.delete(table);
+        // сразу отправляем удаление в базу, чтобы поймать ошибку, если на столик есть брони
         tableRepository.flush();
         log.info("Столик id={} (№{}) удалён", id, table.getNumber());
     }

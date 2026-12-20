@@ -17,6 +17,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 
+// отзывы: форма и сохранение
 @Slf4j
 @Controller
 @RequiredArgsConstructor

@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+// данные для страницы статистики, тут только чтение
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -52,6 +53,7 @@ public class StatisticsService {
         return result;
     }
 
+    // сколько в среднем минут проходит от заявки до ответа администратора
     public double averageWaitMinutes() {
         List<Booking> processed = bookingRepository.findAll().stream()
                 .filter(b -> b.getProcessedAt() != null)
@@ -66,6 +68,7 @@ public class StatisticsService {
         return Math.round(avg * 10) / 10.0;
     }
 
+    // в какие часы бронируют чаще всего
     public Map<Integer, Long> bookingsByHour() {
         Map<Integer, Long> result = new TreeMap<>();
         for (Booking b : bookingRepository.findAll()) {

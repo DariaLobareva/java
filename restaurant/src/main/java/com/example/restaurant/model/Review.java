@@ -7,6 +7,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+// отзыв о визите
 @Entity
 @Table(name = "reviews")
 @Getter
@@ -17,6 +18,8 @@ public class Review {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // отзыв привязан к брони, поэтому его может оставить только тот кто был в ресторане
+    // и только один раз, booking_id в базе уникальный
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "booking_id", nullable = false, unique = true)
     private Booking booking;

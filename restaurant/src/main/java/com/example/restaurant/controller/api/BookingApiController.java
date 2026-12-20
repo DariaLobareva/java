@@ -32,6 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.security.Principal;
 import java.util.List;
 
+// api бронирования, работает через те же сервисы что и сайт
 @Slf4j
 @RestController
 @RequiredArgsConstructor

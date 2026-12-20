@@ -1,5 +1,6 @@
 package com.example.restaurant.model;
 
+// роли: обычный пользователь и администратор
 public enum Role {
     GUEST("Пользователь"),
     ADMIN("Администратор");

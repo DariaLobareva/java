@@ -15,6 +15,7 @@ import java.time.LocalTime;
 import java.util.Comparator;
 import java.util.List;
 
+// вся логика бронирования: создание, проверки и смена статусов
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -22,6 +23,7 @@ public class BookingService {
     private final BookingRepository bookingRepository;
     private final TableService tableService;
 
+    // создание брони, сначала проверяем все правила, потом сохраняем
     @Transactional
     public Booking create(User user, Long tableId, LocalDate date, LocalTime start,
                           LocalTime end, int guests, String comment) {
@@ -31,12 +33,14 @@ public class BookingService {
         if (date == null || start == null || end == null) {
             throw new BookingException("Укажите дату и время бронирования");
         }
+        // нельзя бронировать на прошедшее время
         if (LocalDateTime.of(date, start).isBefore(LocalDateTime.now())) {
             throw new BookingException("Нельзя забронировать столик на прошедшее время");
         }
         if (!start.isBefore(end)) {
             throw new BookingException("Время окончания должно быть позже времени начала");
         }
+        // время брони должно попадать в часы работы ресторана
         if (restaurant.getOpenTime() != null && restaurant.getCloseTime() != null
                 && (start.isBefore(restaurant.getOpenTime()) || end.isAfter(restaurant.getCloseTime()))) {
             throw new BookingException("Ресторан работает с " + restaurant.getOpenTime()
@@ -48,9 +52,11 @@ public class BookingService {
         if (guests < 1) {
             throw new BookingException("Количество гостей должно быть больше нуля");
         }
+        // гостей не может быть больше, чем мест за столиком
         if (guests > table.getSeats()) {
             throw new BookingException("За столиком только " + table.getSeats() + " мест");
         }
+        // главная проверка: столик не должен быть занят на это время
         if (bookingRepository.existsOverlap(tableId, date, start, end)) {
             throw new BookingException("Столик уже занят на это время, выберите другое");
         }
@@ -63,6 +69,7 @@ public class BookingService {
         booking.setEndTime(end);
         booking.setGuestsCount(guests);
         booking.setComment(comment);
+        // заявка новая, её ещё должен подтвердить администратор
         booking.setStatus(BookingStatus.NEW);
         Booking saved = bookingRepository.save(booking);
         log.info("Создана бронь id={} пользователем '{}': ресторан id={}, столик №{}, {} {}-{}, гостей {}",
@@ -95,6 +102,7 @@ public class BookingService {
         return bookings.stream().filter(b -> b.getStatus() == status).toList();
     }
 
+    // поиск броней для админ-панели: фильтры и сортировка
     public List<Booking> search(Long restaurantId, BookingStatus status, LocalDate date,
                                 String guest, String sort, String dir) {
         List<Booking> bookings = (restaurantId == null) ? findAll() : findByRestaurant(restaurantId);
@@ -113,6 +121,7 @@ public class BookingService {
                     .toList();
         }
 
+        // выбираем, по какому полю сортировать
         Comparator<Booking> comparator = switch (sort == null ? "date" : sort) {
             case "guests" -> Comparator.comparing(Booking::getGuestsCount);
             case "created" -> Comparator.comparing(Booking::getCreatedAt);
@@ -126,15 +135,18 @@ public class BookingService {
         return bookings.stream().sorted(comparator).toList();
     }
 
+    // админ подтверждает новую бронь
     @Transactional
     public void confirm(Long bookingId) {
         Booking booking = findById(bookingId);
         checkStatus(booking, BookingStatus.NEW);
+        // save не нужен, hibernate сам сохранит изменения в конце транзакции
         booking.setStatus(BookingStatus.CONFIRMED);
         booking.setProcessedAt(LocalDateTime.now());
         log.info("Бронь id={} подтверждена", bookingId);
     }
 
+    // админ отклоняет бронь, причина обязательна
     @Transactional
     public void reject(Long bookingId, String reason) {
         Booking booking = findById(bookingId);
@@ -148,6 +160,7 @@ public class BookingService {
         log.info("Бронь id={} отклонена, причина: {}", bookingId, reason);
     }
 
+    // гость пришёл, после этого он может оставить отзыв
     @Transactional
     public void complete(Long bookingId) {
         Booking booking = findById(bookingId);
@@ -156,9 +169,11 @@ public class BookingService {
         log.info("Бронь id={} завершена (визит состоялся)", bookingId);
     }
 
+    // пользователь отменяет свою бронь, пока она новая или подтверждённая
     @Transactional
     public void cancel(Long bookingId, User user) {
         Booking booking = findById(bookingId);
+        // чужую бронь отменить нельзя
         if (!booking.getUser().getId().equals(user.getId())) {
             throw new BookingException("Можно отменить только своё бронирование");
         }
@@ -169,6 +184,7 @@ public class BookingService {
         log.info("Бронь id={} отменена пользователем '{}'", bookingId, user.getLogin());
     }
 
+    // проверка, что из текущего статуса можно перейти в нужный
     private void checkStatus(Booking booking, BookingStatus expected) {
         if (booking.getStatus() != expected) {
             throw new BookingException("Действие недоступно: бронирование в статусе " + booking.getStatus());

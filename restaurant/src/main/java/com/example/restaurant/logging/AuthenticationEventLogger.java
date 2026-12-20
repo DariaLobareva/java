@@ -7,6 +7,7 @@ import org.springframework.security.authentication.event.AuthenticationSuccessEv
 import org.springframework.security.authentication.event.InteractiveAuthenticationSuccessEvent;
 import org.springframework.stereotype.Component;
 
+// пишет в лог успешные входы и неудачные попытки
 @Slf4j
 @Component
 public class AuthenticationEventLogger {

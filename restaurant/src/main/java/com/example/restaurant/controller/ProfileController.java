@@ -12,6 +12,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 
+// профиль пользователя
 @Slf4j
 @Controller
 @RequiredArgsConstructor

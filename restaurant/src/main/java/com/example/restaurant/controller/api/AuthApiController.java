@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
 
+// api регистрации и проверки входа
 @Slf4j
 @RestController
 @RequiredArgsConstructor

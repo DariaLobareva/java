@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
+// данные столика от админа
 @Schema(description = "Данные столика для добавления или изменения")
 public record TableRequest(
         @Schema(description = "Ресторан", example = "1")

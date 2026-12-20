@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+// справочники для выпадающих списков: зоны, роли, статусы
 @RestController
 @SecurityRequirement(name = OpenApiConfig.SECURITY_SCHEME)
 @Tag(name = "Справочники", description = "Зоны, роли и статусы для выпадающих списков")

@@ -14,6 +14,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.security.Principal;
 import java.util.List;
 
+// админ-панель: список пользователей, смена роли, удаление
 @Slf4j
 @Controller
 @RequiredArgsConstructor
@@ -34,6 +35,7 @@ public class AdminController {
         return "admin-users";
     }
 
+    // админ не может поменять роль самому себе, иначе система может остаться без админа
     @PostMapping("/{id}/role")
     public String changeRole(@PathVariable Long id, @RequestParam Role role,
                              Principal principal, RedirectAttributes redirect) {

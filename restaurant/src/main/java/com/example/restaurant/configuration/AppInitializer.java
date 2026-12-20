@@ -10,6 +10,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+// при запуске создаёт пользователей admin и guest, если их ещё нет
 @Slf4j
 @Component
 public class AppInitializer implements CommandLineRunner {
@@ -43,6 +44,7 @@ public class AppInitializer implements CommandLineRunner {
             log.debug("Учётная запись '{}' уже существует — пропускаем создание", login);
             return;
         }
+        // пароль берём из .env, если его нет, пользователя не создаём
         if (password == null || password.isBlank()) {
             log.warn("Учётная запись '{}' не создана: не задан пароль (переменная окружения {})", login, envName);
             return;

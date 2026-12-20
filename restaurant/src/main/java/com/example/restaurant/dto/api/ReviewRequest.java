@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+// новый отзыв
 @Schema(description = "Отзыв о завершённом визите")
 public record ReviewRequest(
         @Schema(description = "Бронь (в статусе COMPLETED)", example = "15")

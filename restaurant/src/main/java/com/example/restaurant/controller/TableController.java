@@ -14,6 +14,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+// управление столиками ресторана для админа
 @Slf4j
 @Controller
 @RequiredArgsConstructor
@@ -60,6 +61,7 @@ public class TableController {
         table.setNumber(number);
         table.setSeats(seats);
         table.setZone(zone);
+        // новый столик всегда активный
         table.setActive(id == null || active);
 
         try {

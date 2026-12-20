@@ -21,6 +21,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+// api для админа: столики
 @Slf4j
 @RestController
 @RequiredArgsConstructor

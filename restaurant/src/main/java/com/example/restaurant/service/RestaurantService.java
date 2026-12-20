@@ -16,10 +16,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+// логика ресторанов: список, поиск, рейтинг
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class RestaurantService {
+    // разрешённые поля сортировки, чтобы нельзя было подставить что угодно
     public static final Set<String> SORT_FIELDS = Set.of("name", "city", "rating");
 
     public record SearchResult(List<Restaurant> restaurants, Map<Long, Double> ratings, String sort) {
@@ -41,6 +43,7 @@ public class RestaurantService {
                         search, search, search, sort);
     }
 
+    // список ресторанов вместе с рейтингом
     public SearchResult search(String search, String sort, String dir) {
         String field = SORT_FIELDS.contains(sort) ? sort : "name";
         String dbSort = field.equals("rating") ? "name" : field;
@@ -50,6 +53,7 @@ public class RestaurantService {
         for (Restaurant r : restaurants) {
             ratings.put(r.getId(), averageRating(r.getId()));
         }
+        // рейтинга нет в таблице, он считается, поэтому по нему сортируем уже в памяти
         if (field.equals("rating")) {
             Comparator<Restaurant> byRating = Comparator.comparing(r -> ratings.get(r.getId()));
             restaurants = restaurants.stream()
@@ -64,6 +68,7 @@ public class RestaurantService {
                 .orElseThrow(() -> new NotFoundException("Ресторан с id " + id + " не найден"));
     }
 
+    // добавление или изменение ресторана
     @Transactional
     public Restaurant save(Restaurant restaurant) {
         if (restaurant.getOpenTime() != null && restaurant.getCloseTime() != null
@@ -80,10 +85,12 @@ public class RestaurantService {
     public void delete(Long id) {
         Restaurant restaurant = findById(id);
         restaurantRepository.delete(restaurant);
+        // flush сразу отправляет удаление в базу, чтобы ошибку из-за столиков поймал контроллер
         restaurantRepository.flush();
         log.info("Ресторан id={} «{}» удалён", id, restaurant.getName());
     }
 
+    // средняя оценка с округлением до десятых, если отзывов нет то 0
     public Double averageRating(Long restaurantId) {
         Double avg = reviewRepository.averageRating(restaurantId);
         return avg == null ? 0.0 : Math.round(avg * 10) / 10.0;

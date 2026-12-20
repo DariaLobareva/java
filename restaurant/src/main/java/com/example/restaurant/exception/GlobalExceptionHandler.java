@@ -16,6 +16,7 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.view.json.JacksonJsonView;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+// перехватывает ошибки на сайте и показывает страницу error.html с понятным текстом
 @Slf4j
 @ControllerAdvice
 @Order(Ordered.LOWEST_PRECEDENCE)
@@ -79,6 +80,7 @@ public class GlobalExceptionHandler {
                 "Что-то пошло не так на сервере.", "Попробуйте повторить действие позже.");
     }
 
+    // если ошибка пришла из api, отвечаем json, иначе страницей
     private ModelAndView errorView(HttpServletRequest request, HttpServletResponse response, int status,
                                    String title, String message, String hint) {
         response.setStatus(status);

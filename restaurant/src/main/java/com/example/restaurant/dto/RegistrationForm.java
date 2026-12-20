@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
+// данные формы регистрации
 @Data
 public class RegistrationForm {
     @NotBlank(message = "Введите логин")

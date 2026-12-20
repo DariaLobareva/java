@@ -7,6 +7,7 @@ import lombok.Setter;
 
 import java.time.LocalTime;
 
+// ресторан сети
 @Entity
 @Table(name = "restaurants")
 @Getter
@@ -35,6 +36,7 @@ public class Restaurant {
     @Column(length = 20)
     private String phone;
 
+    // часы работы, по ним проверяем время брони
     @Column(name = "open_time")
     private LocalTime openTime;
 

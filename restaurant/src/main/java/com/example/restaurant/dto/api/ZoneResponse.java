@@ -3,6 +3,7 @@ package com.example.restaurant.dto.api;
 import com.example.restaurant.model.Zone;
 import io.swagger.v3.oas.annotations.media.Schema;
 
+// зона в ответе api
 @Schema(description = "Зона ресторана")
 public record ZoneResponse(
         @Schema(description = "Код зоны (используется в параметре zone)", example = "FLOOR_1") Zone code,

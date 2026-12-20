@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
 
+// api профиля
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/profile")

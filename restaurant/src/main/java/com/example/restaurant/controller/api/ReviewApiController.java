@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
 
+// api отзывов
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/reviews")

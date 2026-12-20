@@ -12,6 +12,7 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     boolean existsByBookingId(Long bookingId);
 
+    // средняя оценка ресторана, идём от отзыва через бронь и столик к ресторану
     @Query("SELECT AVG(r.rating) FROM Review r WHERE r.booking.table.restaurant.id = :restaurantId")
     Double averageRating(@Param("restaurantId") Long restaurantId);
 }

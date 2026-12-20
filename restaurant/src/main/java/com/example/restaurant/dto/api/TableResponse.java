@@ -4,6 +4,7 @@ import com.example.restaurant.model.RestaurantTable;
 import com.example.restaurant.model.Zone;
 import io.swagger.v3.oas.annotations.media.Schema;
 
+// столик в ответе api
 @Schema(description = "Столик ресторана")
 public record TableResponse(
         @Schema(description = "Идентификатор столика (используется при бронировании)", example = "3") Long id,

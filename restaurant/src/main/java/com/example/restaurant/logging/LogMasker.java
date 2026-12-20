@@ -1,5 +1,6 @@
 package com.example.restaurant.logging;
 
+// скрывает личные данные в логах: от телефона остаются две последние цифры, от email первая буква и домен
 public final class LogMasker {
     private static final String HIDDEN = "***";
 

@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+// настройки swagger: название, описание и вход по логину и паролю
 @Configuration
 public class OpenApiConfig {
     public static final String SECURITY_SCHEME = "basicAuth";

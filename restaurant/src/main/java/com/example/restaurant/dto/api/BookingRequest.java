@@ -10,6 +10,7 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
+// что присылает клиент, чтобы создать бронь
 @Schema(description = "Заявка на бронирование столика")
 public record BookingRequest(
         @Schema(description = "Идентификатор столика (из /api/restaurants/{id}/available-tables)", example = "3")

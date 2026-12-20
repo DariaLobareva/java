@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Arrays;
 import java.util.List;
 
+// справочники одним ответом
 @Schema(description = "Справочники для выпадающих списков клиента")
 public record ReferenceResponse(
         @Schema(description = "Зоны ресторанов") List<Item> zones,

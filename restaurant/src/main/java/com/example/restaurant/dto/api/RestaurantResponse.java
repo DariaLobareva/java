@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalTime;
 
+// ресторан в ответе api
 @Schema(description = "Ресторан сети")
 public record RestaurantResponse(
         @Schema(description = "Идентификатор", example = "1") Long id,

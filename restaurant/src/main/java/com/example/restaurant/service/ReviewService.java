@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+// отзывы гостей
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -27,9 +28,11 @@ public class ReviewService {
         if (!booking.getUser().getId().equals(user.getId())) {
             throw new BookingException("Можно оставить отзыв только о своём визите");
         }
+        // отзыв можно оставить только после визита
         if (booking.getStatus() != BookingStatus.COMPLETED) {
             throw new BookingException("Отзыв можно оставить только после визита");
         }
+        // к одной брони только один отзыв
         if (reviewRepository.existsByBookingId(bookingId)) {
             throw new BookingException("Вы уже оставили отзыв об этом визите");
         }

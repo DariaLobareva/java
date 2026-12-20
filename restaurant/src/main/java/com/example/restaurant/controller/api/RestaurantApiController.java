@@ -31,6 +31,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
+// api ресторанов: список, столики, отзывы и поиск свободных столиков
 @Slf4j
 @RestController
 @RequiredArgsConstructor

@@ -21,6 +21,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+// перехватывает ошибки из api и отвечает понятным json
 @Slf4j
 @RestControllerAdvice(basePackages = "com.example.restaurant.controller.api")
 @Order(Ordered.HIGHEST_PRECEDENCE)
@@ -88,6 +89,7 @@ public class ApiExceptionHandler {
         return build(HttpStatus.FORBIDDEN, "Доступ запрещён", "Недостаточно прав для этого действия", request);
     }
 
+    // всё непредвиденное: пользователю общий текст, подробности только в лог
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> other(Exception ex, HttpServletRequest request) {
         log.error("API 500: непредвиденная ошибка при обработке {} {}", request.getMethod(),

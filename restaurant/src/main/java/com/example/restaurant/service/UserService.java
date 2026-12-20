@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Comparator;
 import java.util.List;
 
+// регистрация и управление пользователями
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -32,12 +33,15 @@ public class UserService {
         }
         User user = new User();
         user.setLogin(login);
+        // пароль сохраняем только в виде хеша
         user.setPassword(passwordEncoder.encode(password));
         user.setFullName(fullName);
         user.setPhone(phone);
         user.setEmail(email);
+        // новый пользователь всегда обычный, админом его может сделать только админ
         user.setRole(Role.GUEST);
         User saved = userRepository.save(user);
+        // телефон и email в логе скрываем
         log.info("Зарегистрирован пользователь '{}' (id={}, телефон {}, email {})",
                 login, saved.getId(), LogMasker.phone(phone), LogMasker.email(email));
         return saved;
@@ -67,6 +71,7 @@ public class UserService {
                 .toList();
     }
 
+    // смена роли из админ-панели
     @Transactional
     public void changeRole(Long userId, Role role) {
         User user = findById(userId);

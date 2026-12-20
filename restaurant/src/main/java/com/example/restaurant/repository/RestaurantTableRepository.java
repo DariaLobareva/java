@@ -11,6 +11,7 @@ import java.util.List;
 public interface RestaurantTableRepository extends JpaRepository<RestaurantTable, Long> {
     List<RestaurantTable> findByRestaurantIdOrderByNumber(Long restaurantId);
 
+    // активные столики ресторана, где мест не меньше чем гостей
     List<RestaurantTable> findByRestaurantIdAndActiveTrueAndSeatsGreaterThanEqualOrderByNumber(
             Long restaurantId, Integer guests);
 
@@ -19,6 +20,7 @@ public interface RestaurantTableRepository extends JpaRepository<RestaurantTable
 
     boolean existsByRestaurantIdAndNumber(Long restaurantId, Integer number);
 
+    // при редактировании проверяем номер, не считая сам этот столик
     boolean existsByRestaurantIdAndNumberAndIdNot(Long restaurantId, Integer number, Long id);
 
     @Query("SELECT DISTINCT t.zone FROM RestaurantTable t WHERE t.restaurant.id = :restaurantId")

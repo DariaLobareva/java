@@ -27,6 +27,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
+// бронирование на сайте: поиск столиков, заявка, мои брони и обработка броней админом
 @Slf4j
 @Controller
 @RequiredArgsConstructor
@@ -36,6 +37,7 @@ public class BookingController {
     private final TableService tableService;
     private final UserService userService;
 
+    // шаг 1: пользователь вводит дату, время и гостей, показываем свободные столики
     @GetMapping("/bookings/new")
     public String bookingForm(@RequestParam Long restaurantId,
                               @RequestParam(required = false) Zone zone,
@@ -54,6 +56,7 @@ public class BookingController {
         return "booking-form";
     }
 
+    // шаг 2: создаём бронь на выбранный столик
     @PostMapping("/bookings")
     public String createBooking(@RequestParam Long restaurantId,
                                 @RequestParam(required = false) Zone zone,
@@ -76,6 +79,7 @@ public class BookingController {
             fillBookingPage(restaurantId, zone, form, model);
             return "booking-form";
         }
+        // сообщение покажется один раз на следующей странице
         redirect.addFlashAttribute("success", "Заявка на бронирование отправлена. " +
                 "Ожидайте подтверждения.");
         return "redirect:/bookings/my";
@@ -144,6 +148,7 @@ public class BookingController {
         return adminAction(redirect, "Визит отмечен как завершённый", () -> bookingService.complete(id));
     }
 
+    // общий код для кнопок админа: выполнить действие и показать результат
     private String adminAction(RedirectAttributes redirect, String successMessage, Runnable action) {
         try {
             action.run();
@@ -155,6 +160,7 @@ public class BookingController {
         return "redirect:/admin/bookings";
     }
 
+    // заполняет страницу бронирования, а если все поля введены, ищет свободные столики
     private void fillBookingPage(Long restaurantId, Zone zone, BookingForm form, Model model) {
         Restaurant restaurant = restaurantService.findById(restaurantId);
         model.addAttribute("restaurant", restaurant);

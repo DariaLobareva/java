@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+// отзыв в ответе api
 @Schema(description = "Отзыв гостя")
 public record ReviewResponse(
         @Schema(description = "Идентификатор", example = "1") Long id,

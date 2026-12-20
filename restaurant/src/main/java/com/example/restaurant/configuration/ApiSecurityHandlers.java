@@ -16,6 +16,7 @@ import tools.jackson.databind.json.JsonMapper;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
+// ответы api при ошибках доступа в виде json: 401 если не вошёл, 403 если нет прав
 @Slf4j
 @Component
 @RequiredArgsConstructor

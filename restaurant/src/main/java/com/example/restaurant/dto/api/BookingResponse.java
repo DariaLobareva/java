@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
+// бронь в ответе api, наружу отдаём только нужные поля
 @Schema(description = "Бронирование столика")
 public record BookingResponse(
         @Schema(description = "Идентификатор брони", example = "15") Long id,
@@ -28,6 +29,7 @@ public record BookingResponse(
         @Schema(description = "Когда создана") LocalDateTime createdAt,
         @Schema(description = "Когда обработана администратором") LocalDateTime processedAt,
         @Schema(description = "Причина отказа (для отклонённых)") String rejectReason) {
+    // переводим сущность в объект для ответа
     public static BookingResponse from(Booking b) {
         var table = b.getTable();
         var restaurant = table.getRestaurant();

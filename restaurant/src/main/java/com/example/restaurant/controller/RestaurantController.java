@@ -14,6 +14,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
+// список ресторанов, страница ресторана и управление ресторанами для админа
 @Slf4j
 @Controller
 @RequiredArgsConstructor
@@ -83,6 +84,7 @@ public class RestaurantController {
         return "redirect:/restaurants";
     }
 
+    // удалить можно только ресторан без столиков, иначе база вернёт ошибку
     @PostMapping("/admin/restaurants/{id}/delete")
     public String delete(@PathVariable Long id, RedirectAttributes redirect) {
         try {

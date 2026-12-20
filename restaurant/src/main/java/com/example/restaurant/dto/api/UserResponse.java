@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDateTime;
 
+// пользователь в ответе api, пароль сюда не попадает
 @Schema(description = "Пользователь системы (без пароля)")
 public record UserResponse(
         @Schema(description = "Идентификатор", example = "2") Long id,
