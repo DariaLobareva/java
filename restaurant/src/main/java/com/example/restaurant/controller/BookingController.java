@@ -25,7 +25,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.security.Principal;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 // бронирование на сайте: поиск столиков, заявка, мои брони и обработка броней админом
 @Slf4j
@@ -160,12 +162,24 @@ public class BookingController {
         return "redirect:/admin/bookings";
     }
 
+    // время для выпадающих списков: с открытия до закрытия через каждые полчаса
+    static List<LocalTime> timeSlots(Restaurant restaurant) {
+        LocalTime open = Objects.requireNonNullElse(restaurant.getOpenTime(), LocalTime.of(10, 0));
+        LocalTime close = Objects.requireNonNullElse(restaurant.getCloseTime(), LocalTime.of(23, 0));
+        List<LocalTime> slots = new ArrayList<>();
+        for (int m = open.toSecondOfDay() / 60; m <= close.toSecondOfDay() / 60; m += 30) {
+            slots.add(LocalTime.ofSecondOfDay(m * 60L));
+        }
+        return slots;
+    }
+
     // заполняет страницу бронирования, а если все поля введены, ищет свободные столики
     private void fillBookingPage(Long restaurantId, Zone zone, BookingForm form, Model model) {
         Restaurant restaurant = restaurantService.findById(restaurantId);
         model.addAttribute("restaurant", restaurant);
         model.addAttribute("zones", tableService.findZones(restaurantId));
         model.addAttribute("zone", zone);
+        model.addAttribute("timeSlots", timeSlots(restaurant));
 
         LocalDate date = form.getBookingDate();
         LocalTime start = form.getStartTime();

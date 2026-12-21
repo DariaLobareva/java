@@ -90,7 +90,7 @@
             <p class="small muted" th:text="'№' + ${b.table.number} + ', мест: ' + ${b.table.seats}">№1</p>
           </td>
           <td th:text="${b.guestsCount}">2</td>
-          <td class="small" th:text="${b.comment} ?: '—'">—</td>
+          <td class="small" th:text="${#strings.isEmpty(#strings.trim(b.comment))} ? '—' : ${b.comment}">—</td>
           <td class="small" th:text="${#temporals.format(b.createdAt, 'dd.MM.yyyy HH:mm')}">29.11.2026 12:00</td>
           <td>
                         <span class="badge" th:classappend="'badge--' + ${#strings.toLowerCase(b.status)}"

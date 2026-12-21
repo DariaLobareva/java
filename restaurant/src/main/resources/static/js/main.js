@@ -95,46 +95,77 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    const startInput = document.getElementById('start');
-    const endInput = document.getElementById('end');
+    const startSelect = document.getElementById('start');
+    const endSelect = document.getElementById('end');
 
-    if (startInput && endInput && startInput.type === 'time') {
+    if (startSelect && endSelect && startSelect.tagName === 'SELECT') {
         const toMinutes = (value) => {
             const [h, m] = value.split(':').map(Number);
             return h * 60 + m;
         };
-        const toTime = (minutes) => pad(Math.floor(minutes / 60)) + ':' + pad(minutes % 60);
+        const endTimes = [...endSelect.options].map(o => o.value).filter(v => v);
+        let endTouched = !!endSelect.value;
 
-        const checkTimes = () => {
-            startInput.setCustomValidity('');
-            endInput.setCustomValidity('');
-            const hours = startInput.min && startInput.max
-                ? 'Ресторан работает с ' + startInput.min + ' до ' + startInput.max : '';
-            if (startInput.value && hours && (startInput.value < startInput.min || startInput.value >= startInput.max)) {
-                startInput.setCustomValidity(hours);
+        endSelect.addEventListener('change', () => {
+            endTouched = true;
+        });
+
+        const syncEnd = () => {
+            const start = startSelect.value;
+            [...endSelect.options].forEach(option => {
+                if (option.value) {
+                    option.disabled = !!start && option.value <= start;
+                }
+            });
+            if (!start) {
+                return;
             }
-            if (endInput.value && hours && (endInput.value <= endInput.min || endInput.value > endInput.max)) {
-                endInput.setCustomValidity(hours);
-            } else if (startInput.value && endInput.value && endInput.value <= startInput.value) {
-                endInput.setCustomValidity('Время окончания должно быть позже времени начала');
+            if (!endTouched || !endSelect.value || endSelect.value <= start) {
+                const wanted = toMinutes(start) + 120;
+                const later = endTimes.filter(t => t > start);
+                endSelect.value = later.find(t => toMinutes(t) >= wanted) || later[later.length - 1] || '';
             }
         };
 
-        startInput.addEventListener('change', () => {
-            if (startInput.value && (!endInput.value || endInput.value <= startInput.value)) {
-                let end = toMinutes(startInput.value) + 120;
-                if (endInput.max) {
-                    end = Math.min(end, toMinutes(endInput.max));
-                }
-                endInput.value = toTime(end);
-            }
-            checkTimes();
-        });
-        endInput.addEventListener('change', checkTimes);
-        endInput.addEventListener('input', checkTimes);
-        startInput.addEventListener('input', checkTimes);
-        checkTimes();
+        startSelect.addEventListener('change', syncEnd);
+        syncEnd();
     }
+
+    const formatPhone = (value) => {
+        let digits = value.replace(/\D/g, '');
+        if (!digits) {
+            return '';
+        }
+        if (digits[0] === '8') {
+            digits = '7' + digits.slice(1);
+        } else if (digits[0] !== '7') {
+            digits = '7' + digits;
+        }
+        digits = digits.slice(0, 11);
+        let result = '+7';
+        if (digits.length > 1) result += ' (' + digits.slice(1, 4);
+        if (digits.length >= 4) result += ')';
+        if (digits.length > 4) result += ' ' + digits.slice(4, 7);
+        if (digits.length > 7) result += '-' + digits.slice(7, 9);
+        if (digits.length > 9) result += '-' + digits.slice(9, 11);
+        return result;
+    };
+
+    document.querySelectorAll('input[type="tel"]').forEach(input => {
+        input.setAttribute('maxlength', '18');
+        input.setAttribute('placeholder', '+7 (999) 123-45-67');
+        input.addEventListener('input', (event) => {
+            if (!(event.inputType || '').startsWith('delete')) {
+                input.value = formatPhone(input.value);
+            }
+        });
+        input.addEventListener('blur', () => {
+            input.value = formatPhone(input.value);
+        });
+        if (input.value) {
+            input.value = formatPhone(input.value);
+        }
+    });
 
     document.querySelectorAll('.alert--success').forEach(alert => {
         setTimeout(() => {

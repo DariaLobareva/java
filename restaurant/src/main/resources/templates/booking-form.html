@@ -40,15 +40,19 @@
                     </div>
                     <div class="field">
                         <label for="start" class="field__label">Время с *</label>
-                        <input type="time" id="start" name="start" class="input" required step="1800"
-                               th:min="${restaurant.openTime}" th:max="${restaurant.closeTime}"
-                               th:value="${form.startTime}">
+                        <select id="start" name="start" class="input" required>
+                            <option value="" disabled hidden th:selected="${form.startTime == null}">Выберите время</option>
+                            <option th:each="t, st : ${timeSlots}" th:unless="${st.last}"
+                                    th:value="${t}" th:text="${t}" th:selected="${t == form.startTime}">10:00</option>
+                        </select>
                     </div>
                     <div class="field">
                         <label for="end" class="field__label">Время до *</label>
-                        <input type="time" id="end" name="end" class="input" required step="1800"
-                               th:min="${restaurant.openTime}" th:max="${restaurant.closeTime}"
-                               th:value="${form.endTime}">
+                        <select id="end" name="end" class="input" required>
+                            <option value="" disabled hidden th:selected="${form.endTime == null}">Выберите время</option>
+                            <option th:each="t, st : ${timeSlots}" th:unless="${st.first}"
+                                    th:value="${t}" th:text="${t}" th:selected="${t == form.endTime}">12:00</option>
+                        </select>
                     </div>
                     <div class="field">
                         <label for="guests" class="field__label">Количество гостей *</label>

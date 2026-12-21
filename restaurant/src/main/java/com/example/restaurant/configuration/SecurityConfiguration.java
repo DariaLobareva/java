@@ -45,17 +45,17 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(auth -> auth
                         // без входа открыты главная, об авторе, вход, регистрация, картинки и swagger
                         .requestMatchers(HttpMethod.GET, "/", "/about").permitAll()
-                        .requestMatchers("/login", "/register", "/css/**", "/js/**", "/images/**", "/error").permitAll()
+                        .requestMatchers("/login", "/register", "/css/**", "/js/**", "/images/**", "/favicon.ico", "/error").permitAll()
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         // админ-панель и статистика только для администратора
                         .requestMatchers("/admin/**", "/statistics", "/statistics/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
-                // своя страница входа, после входа попадаем на список ресторанов
+                // своя страница входа, после входа всегда попадаем на список ресторанов
                 .formLogin(form -> form
                         .loginPage("/login")
-                        .defaultSuccessUrl("/restaurants", false)
+                        .defaultSuccessUrl("/restaurants", true)
                         .failureUrl("/login?error")
                         .permitAll()
                 )

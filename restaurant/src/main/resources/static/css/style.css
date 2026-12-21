@@ -792,8 +792,17 @@ code {
 
 .input:focus {
     outline: none;
-    border-color: var(--terracotta);
-    box-shadow: 0 0 0 3px rgba(184, 92, 56, 0.15);
+    border-color: var(--olive);
+    box-shadow: 0 0 0 3px rgba(120, 129, 90, 0.18);
+}
+
+select.input {
+    appearance: none;
+    padding-right: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236B3828' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    cursor: pointer;
 }
 
 .input--error { border-color: var(--terracotta); }
@@ -941,10 +950,13 @@ textarea.input { resize: vertical; }
 }
 
 .table__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
+    min-width: 120px;
+}
+
+.table__actions > * {
+    display: inline-flex;
+    vertical-align: middle;
+    margin: 3px 6px 3px 0;
 }
 
 .sort-link {

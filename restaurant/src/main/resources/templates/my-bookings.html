@@ -53,7 +53,7 @@
                         <span class="badge" th:classappend="'badge--' + ${#strings.toLowerCase(b.status)}"
                               th:text="${b.status.title}">Новая</span>
             <p class="small muted" th:if="${b.rejectReason}" th:text="'Причина: ' + ${b.rejectReason}">Причина</p>
-            <p class="small muted" th:if="${b.comment}" th:text="'💬 ' + ${b.comment}">Комментарий</p>
+            <p class="small muted" th:unless="${#strings.isEmpty(#strings.trim(b.comment))}" th:text="'Комментарий: ' + ${b.comment}">Комментарий</p>
           </td>
           <td class="table__actions">
             <form th:if="${b.status.name() == 'NEW' or b.status.name() == 'CONFIRMED'}"
